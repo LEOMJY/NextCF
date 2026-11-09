@@ -1977,13 +1977,6 @@ td {
     margin-bottom: 0;
   }
 
-  /* A summary is a list item, not a flex box, so its words sit at the top
-     of the 44 pixels. Padding centres them instead. */
-  .topics summary,
-  .plans summary {
-    padding: 12px 0;
-  }
-
   .verdict-form button,
   .plan-mark button,
   .restore button,
@@ -2101,6 +2094,19 @@ td {
   font: 600 var(--text-small) / 1.4 var(--mono);
   padding: 4px 0;
   cursor: pointer;
+}
+
+/* On a touch screen the 44 pixels are split evenly above and below the
+   line (1lh is the height of one line of this text), so the words sit in
+   the middle of what a finger can press. A summary is a list item, not a
+   flex box, so it cannot centre them by itself. This comes after the rule
+   above on purpose: written before it, at the same specificity, it lost,
+   and the words sat at the top (found 2026-11-08). */
+@media (pointer: coarse) {
+  .topics summary,
+  .plans summary {
+    padding: calc((44px - 1lh) / 2) 0;
+  }
 }
 
 .topics summary::marker,

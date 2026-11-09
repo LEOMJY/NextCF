@@ -6990,3 +6990,22 @@ card table's values and the poster's, never the white pages', and on white
 a hovered link was yellow text, 1.5 to 1, and the focus ring yellow too.
 Both are ink now. On the poster nothing changed: its accent was ink
 already.
+
+## 2026-11-08, later still — A fold's words in the middle of its 44 pixels
+
+The cleanup's comparison left one rule it had found dead and not touched:
+on a touch screen a fold's summary ("Not practised yet", "1 ended plan")
+is 44 pixels tall, and the padding meant to centre its words in them never
+applied. It sat in the touch-screen block, which comes before the folds'
+own rule; both have the same specificity, so the later one won, and the
+words sat 4 pixels from the top with 22 empty pixels under them. A finger
+aiming at the words hit the top edge of the target.
+
+The touch-screen padding now comes after the folds' rule, and is worked out
+rather than typed: `calc((44px - 1lh) / 2)`, where `1lh` is the height of
+one line of that text. 12 pixels, the old value, would have left the words
+2 pixels high; this splits the room exactly, 12.9 above and below, and
+stays centred if the size or the leading changes. Measured at 375 pixels as
+a touch screen; with a mouse the summary is unchanged, 26 pixels tall. A
+check now fails if the touch-screen padding is moved back before the rule
+it overrides -- the order is the whole bug.

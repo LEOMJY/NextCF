@@ -837,6 +837,28 @@ def the_buttons_are_targets_a_finger_can_hit():
         "a short button's words are centred in its 44 pixels again: uneven gaps between the answers"
 
 
+def a_folds_words_sit_in_the_middle_of_its_44_pixels():
+    """Found 2026-11-08: on a touch screen a fold's summary is 44 pixels tall,
+    and the padding meant to centre its words in them never applied. It came
+    before the summaries' own padding, at the same specificity, so the later
+    rule won and the words sat at the top with 22 empty pixels under them.
+    The touch-screen padding comes after, and is worked out from the line's
+    own height (1lh), so a change of size or leading keeps it centred."""
+    import re
+    css = re.sub(r"/\*.*?\*/", "", Path("static/style.css").read_text(encoding="utf-8"), flags=re.S)
+    base = re.search(r"\n\.topics summary,\s*\.plans summary \{[^}]*padding:", css)
+    assert base, "the summaries' own padding is gone"
+    centring = None
+    for block in re.finditer(r"@media \(pointer: coarse\) \{(.*?)\n\}", css, re.S):
+        for rule in re.finditer(r"\.topics summary,\s*\.plans summary \{([^}]*)\}", block.group(1)):
+            if "padding" in rule.group(1):
+                centring = (block.start(), rule.group(1))
+    assert centring, "nothing centres a fold's words on a touch screen"
+    assert centring[0] > base.start(), \
+        "the touch-screen padding comes before the summaries' own padding, which wins"
+    assert "calc((44px - 1lh) / 2)" in centring[1], centring[1]
+
+
 def a_press_comes_back_to_where_it_was_made():
     """Found 2026-09-28 at phone width: every button reloaded the page at its
     top, 700 to 1,200 pixels from the row pressed. A press on a row comes
@@ -1180,6 +1202,7 @@ check("the page says when, in words", the_page_says_when_in_words)
 check("crawlers are kept off the pages that do things", crawlers_are_kept_off_the_pages_that_do_things)
 check("the icon is served, and its old address redirects", the_icon_is_served_and_its_old_address_redirects)
 check("the buttons are targets a finger can hit", the_buttons_are_targets_a_finger_can_hit)
+check("a fold's words sit in the middle of its 44 pixels", a_folds_words_sit_in_the_middle_of_its_44_pixels)
 check("the landing page does not scroll past the continue box",
       the_landing_page_does_not_scroll_past_the_continue_box)
 check("a press comes back to where it was made", a_press_comes_back_to_where_it_was_made)
