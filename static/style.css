@@ -2331,6 +2331,20 @@ td {
     gap: 6px;
   }
 
+  /* Still about 20 pixels short at 375, so "skip" fell to a line of its
+     own. But under the rating and the chance the row is empty -- those two
+     stand at its top, the buttons at its bottom -- so the buttons run on
+     under them, on one line (2026-11-15). `contain: inline-size` is what
+     lets them: the form's contents stop counting when the table works out
+     how wide each column must be, so the table does not widen the column to
+     fit them and push the page sideways. A browser without it wraps. */
+  @supports (contain: inline-size) {
+    .verdict-form {
+      flex-wrap: nowrap;
+      contain: inline-size;
+    }
+  }
+
   .verdict-form button {
     flex: none;
     padding: 0 9px;

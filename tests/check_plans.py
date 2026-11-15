@@ -859,6 +859,27 @@ def a_folds_words_sit_in_the_middle_of_its_44_pixels():
     assert "calc((44px - 1lh) / 2)" in centring[1], centring[1]
 
 
+def a_rows_three_buttons_stay_on_one_line_on_a_phone(css=None):
+    """Found 2026-11-07: at 375 pixels the problem's column is about 210
+    pixels and the three buttons want about 230, so "skip" fell to a line of
+    its own. On a phone they run on under the rating and the chance, where
+    the row is empty, and `contain: inline-size` keeps the table from
+    widening the column to fit them (measured 2026-11-15 at 375, 360 and
+    320: one line, no sideways scroll). Without the containment, nowrap
+    alone would push the page sideways -- so the two go together, and only
+    where the browser has it."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    narrow = bare.split("@media (max-width: 640px)", 1)[1]
+    supports = re.search(r"@supports \(contain: inline-size\) \{\s*\.verdict-form \{([^}]*)\}", narrow)
+    assert supports, "on a phone a row's buttons wrap: \"skip\" sits on a line of its own"
+    body = supports.group(1)
+    assert "flex-wrap: nowrap" in body and "contain: inline-size" in body, body
+    # The wrapping rule stays as what a browser without containment does.
+    assert re.search(r"\.verdict-form \{[^}]*flex-wrap: wrap", narrow), "nothing for a browser without containment"
+
+
 def a_press_comes_back_to_where_it_was_made():
     """Found 2026-09-28 at phone width: every button reloaded the page at its
     top, 700 to 1,200 pixels from the row pressed. A press on a row comes
@@ -1203,6 +1224,7 @@ check("crawlers are kept off the pages that do things", crawlers_are_kept_off_th
 check("the icon is served, and its old address redirects", the_icon_is_served_and_its_old_address_redirects)
 check("the buttons are targets a finger can hit", the_buttons_are_targets_a_finger_can_hit)
 check("a fold's words sit in the middle of its 44 pixels", a_folds_words_sit_in_the_middle_of_its_44_pixels)
+check("a row's three buttons stay on one line on a phone", a_rows_three_buttons_stay_on_one_line_on_a_phone)
 check("the landing page does not scroll past the continue box",
       the_landing_page_does_not_scroll_past_the_continue_box)
 check("a press comes back to where it was made", a_press_comes_back_to_where_it_was_made)
