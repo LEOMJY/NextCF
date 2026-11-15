@@ -383,3 +383,51 @@ What it says:
 Nothing was changed on account of it. Whether new problems should fall back
 to the rating alone until the next refit is a model change, to be chosen on
 validation and scored on a later window, under the terms above.
+
+### Correction, 2026-11-15: the split, counted by contest
+
+The third bullet above says the model was worse than the rating alone on
+problems released after the fit. That was read off two numbers with no
+interval between them, and it does not survive one.
+
+`evaluate.py forward` now gives each part of the split its gap and two
+intervals: with other people sampled, as the whole window always had, and
+with other contests sampled (`interval_by_group`). The same files and the
+same window, run again -- the totals above came out the same to the last
+digit:
+
+| | attempts | gap, baseline − model | other people (95%) | other contests (95%) |
+|---|---|---|---|---|
+| problems the model had a difficulty for | 31,917 on 1,848 contests | +0.0801 | +0.0704 .. +0.0911 | +0.0746 .. +0.0854 |
+| problems released since | 17,929 on 10 contests | −0.0110 | −0.0155 .. −0.0064 | **−0.0423 .. +0.0175** |
+
+Drawn by people, the new-problem gap looks real. But those 17,929 attempts
+are on the problems of six contests, plus four single attempts on older
+problems the file had no difficulty for -- about 4.5 contests' worth, which
+the command now says. The attempts on one contest's problems rise and fall
+together, so six contests are six pieces of evidence, and drawn by contest
+the interval holds zero: the window cannot tell the model from the rating
+on new problems. One contest, 2261 -- 3,821 attempts, where the model said
+70% on average, the rating 67%, and 47% were solved -- holds more than all
+of the model's excess loss there.
+
+What the breakdown does show, read as a diagnosis and choosing nothing:
+
+- **Both were optimistic about new problems.** 58% of those attempts were
+  accepted; the model said 69% and the rating 66%, most of it in contest
+  2261. A new contest's problems were harder than their ratings said.
+- The model was a little more confident than the rating there: its
+  predictions would have had to be pulled about a fifth of the way toward
+  even to fit, the rating's not at all. That is the mechanism the third
+  bullet described; the window cannot say how much it costs.
+- The fourth bullet's last sentence is wrong. The site does not offer a
+  problem released after the fit: ADR 0023's support rule asks for 30
+  people near the visitor's rating in the data the model was fitted on, and
+  a new problem has none. It reaches a page only to fill a small topic's
+  list, marked as resting on little evidence, or for a visitor outside the
+  ratings the data covers. The part of the split where the model lost
+  ground is a part the five almost never come from.
+
+So the fall-back idea has no support in this window, and is not taken up.
+A future window with more contests released after the fit can ask again;
+the command now prints what it needs to answer.

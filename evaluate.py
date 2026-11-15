@@ -831,13 +831,78 @@ def interval(data, idx, base, ps, rounds=2000, seed=20261003):
     return gaps[int(0.025 * rounds)], gaps[int(0.975 * rounds) - 1]
 
 
-def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None):
+# Below this many contests' worth of attempts, a part of the window is too
+# few lumps for any interval drawn from them to mean much (interval_by_group).
+FEW_CONTESTS = 10
+
+
+def interval_by_group(data, idx, base, ps, group_of, rounds=2000, seed=20261115):
+    """The same 95% interval as interval(), with GROUPS of attempts drawn
+    instead of people -- for the forward test, contests.
+
+    Added 2026-11-15. interval() draws people, because one person's attempts
+    rise and fall together. Attempts on one contest's problems do too: the
+    same day, the same problemsetters, ratings that were all set in the same
+    way. Over the whole window that matters little -- the attempts are spread
+    over thousands of contests -- but "problems released since the fit" were,
+    in the second window, 17,929 attempts on the problems of six contests.
+    Drawn by people, that looks like a lot of evidence. Drawn by contest it
+    is six pieces of evidence, and one of the six (2261: the model said 70%
+    on average, the rating 67%, and 47% were solved) decided the whole
+    comparison. Neither interval is the right one alone; the wider one is
+    the one to believe. And with very few groups a bootstrap is rough
+    itself -- with one, every draw is the same and the interval is a point
+    -- so run_forward says so when a part rests on fewer than ten contests'
+    worth of attempts.
+
+    A contest's attempts span strata, so contests are drawn from all of
+    them, not within each, and every draw is weighted by stratum the way
+    report() weights: by each stratum's population, over the strata present.
+
+    `group_of(i)` is attempt i's group. A Div. 1 and a Div. 2 round held
+    together share problems under different contest ids (spec section 12),
+    so they count as two groups here: the interval is, if anything, still a
+    little narrow.
+    """
+    import random
+    loss = lambda p, y: -math.log(min(max(p if y else 1 - p, 1e-12), 1.0))
+    # Each group's contribution, per stratum: [attempts, baseline loss, model loss].
+    per_group = defaultdict(lambda: defaultdict(lambda: [0, 0.0, 0.0]))
+    for i, b, p in zip(idx, base, ps):
+        if data.s[i] is None:
+            continue
+        row = per_group[group_of(i)][data.s[i]]
+        row[0] += 1
+        row[1] += loss(b, data.y[i])
+        row[2] += loss(p, data.y[i])
+    groups = [dict(strata) for _, strata in sorted(per_group.items(), key=lambda kv: str(kv[0]))]
+
+    rng = random.Random(seed)
+    gaps = []
+    for _ in range(rounds):
+        total = defaultdict(lambda: [0, 0.0, 0.0])
+        for _ in groups:
+            for s, (n, b, p) in groups[rng.randrange(len(groups))].items():
+                total[s][0] += n
+                total[s][1] += b
+                total[s][2] += p
+        weight = sum(data.population[s] for s in total)
+        gaps.append(sum(data.population[s] * (b - p) / n for s, (n, b, p) in total.items()) / weight)
+    gaps.sort()
+    return gaps[int(0.025 * rounds)], gaps[int(0.975 * rounds) - 1]
+
+
+def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None, contest_of=None):
     """The shipped files, on the first attempts made since `since`.
 
     `fitted` and `baseline` are topic_model.json and baseline.json as they
     were committed. Prints the same report as `final`, then the same two
     numbers for problems the model had a difficulty for and for problems
     released since, and how much of the gap could be luck.
+
+    `contest_of` maps a problem id to its contest. When it is given, each of
+    the two parts also says how much of its gap could be luck, twice: with
+    other people sampled, and with other contests (interval_by_group).
     """
     cutoff = datetime.strptime(since, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
 
@@ -902,9 +967,33 @@ def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None):
         if not part:
             continue
         idx = [window[k] for k in part]
-        print(f"\n{name}: {len(part):,} attempts")
-        print_report("  baseline", report(data, idx, [base[k] for k in part]))
-        print_report("  shipped model", report(data, idx, [ps[k] for k in part]))
+        part_base, part_ps = [base[k] for k in part], [ps[k] for k in part]
+        sizes = defaultdict(int)
+        if contest_of:
+            for i in idx:
+                sizes[contest_of.get(data.problems[data.p[i]])] += 1
+        # How many contests' worth of evidence: n^2 / sum(size^2) is the
+        # number of EQUAL contests that would be as lumpy as these. Six big
+        # contests and four of one attempt each are about 4.5 contests'
+        # worth, not ten (second window, 2026-11-15).
+        worth = len(part) ** 2 / sum(n * n for n in sizes.values()) if sizes else 0.0
+        print(f"\n{name}: {len(part):,} attempts" + (f" on {len(sizes):,} contests" if contest_of else ""))
+        rb_part, rm_part = report(data, idx, part_base), report(data, idx, part_ps)
+        print_report("  baseline", rb_part)
+        print_report("  shipped model", rm_part)
+        if contest_of:
+            # The gap the two lines above print, baseline minus model, and
+            # how far it could be luck each way. A part that rests on a few
+            # contests is decided by the second (interval_by_group).
+            people = interval(data, idx, part_base, part_ps)
+            by_contest = interval_by_group(data, idx, part_base, part_ps,
+                                           lambda i: contest_of.get(data.problems[data.p[i]]))
+            print(f"  the gap is {rb_part['total'] - rm_part['total']:+.4f}; it would fall between "
+                  f"{people[0]:+.4f} and {people[1]:+.4f} with other people sampled, and between "
+                  f"{by_contest[0]:+.4f} and {by_contest[1]:+.4f} with other contests (95%)")
+            if worth < FEW_CONTESTS:
+                print(f"  about {worth:.1f} contests' worth of attempts: even the second interval "
+                      "is too narrow to settle anything")
 
 
 def main():
@@ -927,6 +1016,8 @@ def main():
     conn = db.connect(Path(args.db))
     try:
         data = load(conn)
+        # Read from its own column, never split out of the id (schema.sql).
+        contest_of = dict(conn.execute("SELECT id, contest_id FROM problems"))
     finally:
         conn.close()
     train, valid, test = split(data)
@@ -973,7 +1064,8 @@ def main():
             raise SystemExit("forward needs the revision that was live: --shipped <git revision>, "
                              "the commit before the refit that followed it.")
         run_forward(data, committed(args.shipped, "topic_model.json"),
-                    committed(args.shipped, "baseline.json"), args.since, users=args.users)
+                    committed(args.shipped, "baseline.json"), args.since, users=args.users,
+                    contest_of=contest_of)
 
 
 if __name__ == "__main__":

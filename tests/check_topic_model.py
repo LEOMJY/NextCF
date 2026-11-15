@@ -537,6 +537,61 @@ def the_interval_is_the_same_every_time_and_zero_for_equals():
         "a model compared with itself has a gap"
 
 
+# The synthetic problems' contests: four problems to a contest, as names.
+CONTEST_OF = {pid: f"C{p // 4}" for p, pid in enumerate(DATA.problems)}
+
+
+def the_interval_by_contest_is_reproducible_and_honest_about_few_contests():
+    """interval_by_group (2026-11-15): the same every time, zero for a model
+    compared with itself -- and with every attempt in ONE group, a point.
+    That last is why run_forward warns when a part rests on few contests: a
+    bootstrap drawn from one lump can only ever draw that lump."""
+    ps = evaluate.frozen_predictions(loaded(), DATA, WINDOW, SHIP, 180)
+    base = [model.sigmoid(A + B * DATA.g_shown[i]) for i in WINDOW]
+    group = lambda i: CONTEST_OF[DATA.problems[DATA.p[i]]]
+    first = evaluate.interval_by_group(DATA, WINDOW, base, ps, group, rounds=200)
+    assert first == evaluate.interval_by_group(DATA, WINDOW, base, ps, group, rounds=200), \
+        "the interval changes from run to run"
+    assert first[0] < first[1], f"many contests and still a point: {first}"
+    assert evaluate.interval_by_group(DATA, WINDOW, ps, ps, group, rounds=200) == (0.0, 0.0), \
+        "a model compared with itself has a gap"
+    gap = evaluate.report(DATA, WINDOW, base)["total"] - evaluate.report(DATA, WINDOW, ps)["total"]
+    low, high = evaluate.interval_by_group(DATA, WINDOW, base, ps, lambda i: "one", rounds=200)
+    assert abs(low - gap) < 1e-12 and abs(high - gap) < 1e-12, (low, high, gap)
+
+
+def each_part_says_what_its_gap_could_be_by_contest():
+    """With the contests given, each part of the window -- problems the file
+    knew, problems released since -- prints its gap with both intervals,
+    and the gap lies inside both. Without them, the output is as it was."""
+    import contextlib
+    import io
+    import re
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        evaluate.run_forward(DATA, SHIPPED, SHIPPED_BASELINE, SHIP_DAY, contest_of=CONTEST_OF)
+    text = out.getvalue()
+    lines = re.findall(r"the gap is ([+-][\d.]+); it would fall between ([+-][\d.]+) and ([+-][\d.]+) "
+                       r"with other people sampled, and between ([+-][\d.]+) and ([+-][\d.]+) with "
+                       r"other contests", text)
+    assert lines, text[-800:]
+    for gap, *bounds in lines:
+        gap, (a, b, c, d) = float(gap), (float(x) for x in bounds)
+        assert a <= gap <= b and c <= gap <= d, f"a part's gap {gap} is outside its own interval: {bounds}"
+    assert re.search(r"attempts on [\d,]+ contests", text), "the number of contests a part rests on is not said"
+    # Two contests hold everything: each part is two contests' worth, and says so.
+    lumpy = io.StringIO()
+    with contextlib.redirect_stdout(lumpy):
+        evaluate.run_forward(DATA, SHIPPED, SHIPPED_BASELINE, SHIP_DAY,
+                             contest_of={pid: f"C{p % 2}" for p, pid in enumerate(DATA.problems)})
+    assert re.search(r"about [12]\.\d contests' worth of attempts: even the second interval", lumpy.getvalue()), \
+        "a part that rests on two contests is reported as if it settled something"
+    quiet = io.StringIO()
+    with contextlib.redirect_stdout(quiet):
+        evaluate.run_forward(DATA, SHIPPED, SHIPPED_BASELINE, SHIP_DAY)
+    assert "other contests" not in quiet.getvalue()
+
+
 print("\nthe forward test")
 check("a result inside the window moves no earlier prediction", a_window_result_cannot_reach_back)
 check("an attempt's own result is not an input to its prediction", an_attempts_own_result_is_not_an_input)
@@ -547,6 +602,9 @@ check("the file predicts as the model it was written from", the_file_predicts_as
 check("a model that saw the window is refused", a_model_that_saw_the_window_is_refused)
 check("the command prints what the harness computes", the_command_prints_what_the_harness_computes)
 check("the interval is reproducible, and zero for equals", the_interval_is_the_same_every_time_and_zero_for_equals)
+check("the interval by contest is reproducible, and a point for one contest",
+      the_interval_by_contest_is_reproducible_and_honest_about_few_contests)
+check("each part of the window says what its gap could be by contest", each_part_says_what_its_gap_could_be_by_contest)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

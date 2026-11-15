@@ -7009,3 +7009,60 @@ stays centred if the size or the leading changes. Measured at 375 pixels as
 a touch screen; with a mouse the summary is unchanged, 26 pixels tall. A
 check now fails if the touch-screen padding is moved back before the rule
 it overrides -- the order is the whole bug.
+
+## 2026-11-15 — Six contests, not 17,929 attempts
+
+Last week's forward window was recorded as finding that on problems
+released after the fit the model was worse than the rating alone: 0.6730
+against 0.6620. The idea that followed was obvious -- score a problem the
+model has never seen by its rating alone until the next refit. Before
+building that, the question was where the loss came from.
+
+It came from one contest. The new-problem attempts were 17,929, but they
+were on the problems of six contests, and one of them, 2261, held more than
+all of the model's excess loss: the model said 70% there on average, the
+rating 67%, and 47% of the attempts were accepted. Without it the model was
+ahead.
+
+The mistake was in how the number was read, not in the number. The window's
+interval draws people, because one person's attempts rise and fall
+together. So do the attempts on one contest's problems -- same day, same
+problemsetters, ratings set the same way -- and over the whole window that
+hardly matters, since the attempts are spread over nearly two thousand
+contests. On the new problems it is everything. Drawn by people, the gap
+would fall between -0.016 and -0.006: "real". Drawn by contest, between
+-0.042 and +0.018: six contests cannot tell the two apart. The split had
+been printed with no interval at all, and a conclusion was written from
+two numbers.
+
+What changed:
+
+- `evaluate.py forward` gives each part of the split its gap and both
+  intervals, says how many contests it rests on, and warns when that is
+  fewer than ten contests' worth. "Worth", because ten contests where four
+  hold one attempt each are about 4.5 contests of evidence: the count is
+  n^2 / sum of each contest's size squared, the number of equal-sized
+  contests that would be as lumpy. Two checks cover it, including that
+  one contest gives an interval of a single point -- a bootstrap can only
+  redraw the lumps it has.
+- ADR 0013 and spec section 9 are corrected. What survives is smaller and
+  different: both the model and the rating were about ten points too
+  optimistic about a new contest's problems.
+- And that matters less than it sounds. The support rule (ADR 0023) does
+  not offer a problem until people near the visitor's rating have tried it
+  in the data the model was fitted on, and a problem released after the fit
+  has nobody. The five almost never come from the part where the model lost
+  ground.
+
+The fall-back is not built. Nothing in the data says it would help.
+
+**Phone buttons.** At 375 pixels the problem's column is about 210 pixels
+wide and its three buttons want about 230, so "skip" sat on a line of its
+own under "too hard" and "too easy". The rating and the chance stand at the
+top of the row and the buttons at its bottom, so the space under the two
+numbers is empty; the buttons now run on into it, on one line, at 375, 360
+and 320 pixels. Letting them overflow the cell would normally make the table
+widen the column to fit them and push the page sideways. `contain:
+inline-size` stops that: it tells the browser to size the form as if it
+had no contents when it works out the columns. A browser without it wraps,
+as before.
