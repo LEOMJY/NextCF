@@ -7066,3 +7066,39 @@ widen the column to fit them and push the page sideways. `contain:
 inline-size` stops that: it tells the browser to size the form as if it
 had no contents when it works out the columns. A browser without it wraps,
 as before.
+
+## 2026-11-15, later — The difference, in single attempts
+
+The author's question after the correction above: is the model actually
+much better than the rating? 0.6063 against 0.6565 looks like a rounding
+difference. It is not, but log loss cannot show that to anyone who has not
+worked with it, and /how is written for exactly that reader.
+
+Two things make the difference visible.
+
+**The scale.** Zero log loss is not a reachable score -- whether a first
+submission is accepted is partly a typo or a misread line -- so the right
+zero point is knowing nothing: guessing the usual success rate every time.
+/how already said this for the 2026 test (the model gets about four times as
+far below that as the rating). On the second forward window, counted by
+attempt, it is the same: 0.668 knowing nothing, 0.654 the rating, 0.609 the model -- and on problems
+the model knew, about eight times as far.
+
+**Single attempts.** Two measures, now printed by `evaluate.py forward` and
+shown on /how in a new section, "What the difference means":
+
+- Take an accepted attempt and one that was not. Rating alone gives the
+  accepted one the higher chance 63% of the time, where a coin gets 50%;
+  the model, 74%. Counting every pair this way would be 30,000 times 20,000
+  comparisons; sorted once, it is the Mann-Whitney count, and a check
+  compares it with the slow way on data full of ties.
+- Take the 16,622 attempts the rating called a coin toss, 40% to 60%. The
+  model split them, and the split held: what it put under 30% was accepted
+  27% of the time, what it put over 70%, 82%. Five problems chosen as even
+  chances by rating alone would include 1.6 of those on average.
+
+Both are counted on the problems the model already knew, because those are
+what the five are chosen from; the page says so, and gives the pair measure
+over every problem too (62% and 70%), so the choice of part hides nothing.
+The numbers live in `web.PLAIN` and in spec section 9, and a check holds the
+page, the constant and the spec to the same values.

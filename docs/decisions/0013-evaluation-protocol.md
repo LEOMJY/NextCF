@@ -431,3 +431,19 @@ What the breakdown does show, read as a diagnosis and choosing nothing:
 So the fall-back idea has no support in this window, and is not taken up.
 A future window with more contests released after the fit can ask again;
 the command now prints what it needs to answer.
+
+**Also printed from 2026-11-15, in plainer terms.** For /how, `forward`
+prints two measures of the same gap as single attempts, for the whole window
+and for each part of the split, counted by attempt rather than weighted by
+stratum. They describe; like everything else here, they decide nothing.
+
+- *Pairs* (`pair_accuracy`): of an accepted attempt and one that was not,
+  how often a predictor gave the accepted one the higher chance. A coin
+  scores 50%.
+- *Coin tosses* (`coin_flips`): the attempts the rating put at 40% to 60%,
+  split by what the model said about them, with how many were accepted.
+
+On the second window's problems the model knew: pairs 62.9% for the rating,
+74.1% for the model; of 16,622 coin tosses, the 11% the model put under 30%
+were accepted 27% of the time, and the 21% it put over 70%, 82%. /how shows
+these (`web.PLAIN`).

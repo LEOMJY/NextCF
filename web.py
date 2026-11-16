@@ -291,6 +291,30 @@ FORWARD = {
     "on_new_problems": 46,
 }
 
+# /how's "what the difference means": evaluate.pair_accuracy and
+# evaluate.coin_flips, as `evaluate.py forward --shipped a1d5103 --since
+# 2026-10-03` printed them on 2026-11-15. That is the SECOND forward window
+# (ADR 0013, amendment of 2026-11-08; spec section 9): the files live from
+# 2026-10-02, on the first attempts made in the five weeks after their data
+# ended -- newer and larger than FORWARD's. Counted by attempt, not weighted
+# by stratum, on the problems the model already had a difficulty for, which
+# are what the five are chosen from (ADR 0023); the pair measure is given
+# for every problem too. A record of one run, like the two above.
+PLAIN = {
+    "since": "2 October 2026",
+    "attempts": "31,917",
+    # Of (accepted, not accepted) pairs, the per cent each predictor gave the
+    # higher chance to the accepted one: rating alone, then the model.
+    "pairs": (62.9, 74.1),
+    # The same over the whole window, new problems included.
+    "pairs_all": (61.6, 70.3),
+    # How many attempts rating alone put at 40% to 60%.
+    "flips": "16,622",
+    # Those, by what the model said, in per cent: (share of them, model's
+    # average, rating's average, accepted). Lowest range first.
+    "rows": [(11, 23, 48, 27), (22, 38, 50, 43), (18, 50, 51, 54), (27, 62, 52, 67), (21, 78, 53, 82)],
+}
+
 # A problem's rating read as the Codeforces rank of a person with that
 # rating, and marked in that rank's colour: on the landing page's five and
 # along its rating axis (ADR 0031), as on the card table before it (ADR 0029,
@@ -1511,9 +1535,9 @@ def progress(job_id):
 def how():
     """How the model works, and section 9's number (spec section 4.1).
 
-    Static apart from the numbers, which come from EVALUATION and FORWARD
-    above so that the page and the spec are updated from one place in the
-    code.
+    Static apart from the numbers, which come from EVALUATION, FORWARD and
+    PLAIN above so that the page and the spec are updated from one place in
+    the code.
     """
     ev = EVALUATION
     return render_template(
@@ -1528,6 +1552,11 @@ def how():
         # way to say "the model knows about four times as much as the rating".
         gain_baseline=ev["average"] - ev["baseline"],
         gain_model=ev["average"] - ev["model"],
+        plain=PLAIN,
+        # Of five problems rating alone calls even chances, how many on
+        # average are in the model's lowest or highest range: the two rows
+        # the sentence under the table names.
+        plain_far=5 * (PLAIN["rows"][0][0] + PLAIN["rows"][-1][0]) / 100,
         unrated_start=model.UNRATED_START,
         trained_on=trained_on(),
         # From the constant, so the page cannot describe a guard rail the

@@ -1128,6 +1128,14 @@ v1.0 is done when all three hold:
    ten points -- and the site does not offer a problem released after the
    fit, except to fill a small topic's list (ADR 0023). Nothing was changed
    on account of it.
+   *In plainer terms, added 2026-11-15 for /how*, on the problems the model
+   knew (31,917 attempts, counted by attempt rather than weighted by
+   stratum). Of an accepted attempt and one that was not, rating alone and
+   the model gave the accepted one the higher chance 62.9% and 74.1% of the
+   time (over the whole window, 61.6% and 70.3%; a coin, 50%). And of the
+   16,622 attempts rating alone put at 40% to 60%, the 11% the model put
+   under 30% were accepted 27% of the time, and the 21% it put over 70%
+   were accepted 82% of the time.
    The baseline is a logistic curve in the rating gap, **fitted** to the data
    rather than Elo's own formula, which measured several times too steep and
    would be beaten by anything (ADR 0012). Two rules follow for the harness.

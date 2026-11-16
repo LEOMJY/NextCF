@@ -592,6 +592,56 @@ def each_part_says_what_its_gap_could_be_by_contest():
     assert "other contests" not in quiet.getvalue()
 
 
+def pair_accuracy_counts_every_pair():
+    """pair_accuracy (2026-11-15) counts pairs by sorting, not by listing
+    them. Checked against the slow way -- every (accepted, not) pair, a win
+    for the higher chance, half for a tie -- on predictions with plenty of
+    ties; and at the ends: never wrong is 1, always wrong 0, one number for
+    everything 0.5."""
+    import random
+    rng = random.Random(1115)
+    ys = [rng.random() < 0.6 for _ in range(400)]
+    ps = [round(rng.random(), 1) for _ in ys]           # one decimal: many ties
+    slow = wins = 0
+    for p, y in zip(ps, ys):
+        for q, z in zip(ps, ys):
+            if y and not z:
+                slow += 1
+                wins += 1.0 if p > q else 0.5 if p == q else 0.0
+    assert abs(evaluate.pair_accuracy(ps, ys) - wins / slow) < 1e-12, (evaluate.pair_accuracy(ps, ys), wins / slow)
+    assert evaluate.pair_accuracy([0.9 if y else 0.1 for y in ys], ys) == 1.0
+    assert evaluate.pair_accuracy([0.1 if y else 0.9 for y in ys], ys) == 0.0
+    assert evaluate.pair_accuracy([0.5] * len(ys), ys) == 0.5
+    try:
+        evaluate.pair_accuracy([0.3, 0.6], [1, 1])
+    except ValueError:
+        return
+    raise AssertionError("a pair was scored with nothing to compare against")
+
+
+def coin_flips_are_the_ratings_even_chances_split_by_the_model():
+    """coin_flips: only the attempts the rating put in [40%, 60%), each in the
+    model's range for it, the shares adding up to all of them, and every
+    row's averages the plain averages of its attempts."""
+    import random
+    rng = random.Random(1116)
+    base = [rng.random() for _ in range(3000)]
+    ps = [rng.random() for _ in base]
+    ys = [rng.random() < p for p in ps]
+    n, rows = evaluate.coin_flips(base, ps, ys)
+    inside = [k for k, b in enumerate(base) if 0.40 <= b < 0.60]
+    assert n == len(inside), (n, len(inside))
+    assert abs(sum(share for share, *_ in rows) - 1) < 1e-12
+    edges = (0.0,) + evaluate.FLIP_EDGES + (1.01,)
+    assert len(rows) == len(edges) - 1, "a range is missing although every range has attempts"
+    for (share, said, rating, real), lo, hi in zip(rows, edges, edges[1:]):
+        ks = [k for k in inside if lo <= ps[k] < hi]
+        assert abs(share - len(ks) / n) < 1e-12
+        assert abs(said - sum(ps[k] for k in ks) / len(ks)) < 1e-12 and lo <= said < hi
+        assert abs(rating - sum(base[k] for k in ks) / len(ks)) < 1e-12 and 0.40 <= rating < 0.60
+        assert abs(real - sum(ys[k] for k in ks) / len(ks)) < 1e-12
+
+
 print("\nthe forward test")
 check("a result inside the window moves no earlier prediction", a_window_result_cannot_reach_back)
 check("an attempt's own result is not an input to its prediction", an_attempts_own_result_is_not_an_input)
@@ -605,6 +655,9 @@ check("the interval is reproducible, and zero for equals", the_interval_is_the_s
 check("the interval by contest is reproducible, and a point for one contest",
       the_interval_by_contest_is_reproducible_and_honest_about_few_contests)
 check("each part of the window says what its gap could be by contest", each_part_says_what_its_gap_could_be_by_contest)
+check("pair accuracy counts every pair, ties as halves", pair_accuracy_counts_every_pair)
+check("coin flips are the rating's even chances, split by the model",
+      coin_flips_are_the_ratings_even_chances_split_by_the_model)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

@@ -892,6 +892,87 @@ def interval_by_group(data, idx, base, ps, group_of, rounds=2000, seed=20261115)
     return gaps[int(0.025 * rounds)], gaps[int(0.975 * rounds) - 1]
 
 
+# ------------------------------------------------------- in plainer terms
+#
+# Added 2026-11-15, for /how. Log loss is the honest score -- it is what the
+# protocol decides by -- but 0.65 against 0.60 does not say what a visitor
+# would notice. These two say the same gap in terms of single attempts.
+# Neither decides anything; both are counted by attempt, not weighted by
+# stratum, and say so where they are shown.
+
+def pair_accuracy(ps, ys):
+    """Take one attempt that was accepted and one that was not. How often did
+    the predictor give the accepted one the higher chance? 0.5 is a coin; 1.0
+    is never wrong. (Statisticians call it the AUC.)
+
+    Every such pair is counted, without listing them: sort the predictions,
+    and each accepted attempt beats exactly the not-accepted attempts ranked
+    below it. Ranks are the standard Mann-Whitney count -- tied predictions
+    share the average of the ranks they span, so a tie counts as half a win,
+    which is what a coin would score on it. O(n log n), where comparing every
+    pair would be 30,000 x 20,000.
+    """
+    order = sorted(range(len(ps)), key=lambda k: ps[k])
+    ranks = [0.0] * len(ps)
+    start = 0
+    while start < len(order):
+        end = start
+        while end + 1 < len(order) and ps[order[end + 1]] == ps[order[start]]:
+            end += 1
+        for k in range(start, end + 1):
+            ranks[order[k]] = (start + end) / 2 + 1       # ranks count from 1
+        start = end + 1
+    accepted = sum(ys)
+    rejected = len(ys) - accepted
+    if not accepted or not rejected:
+        raise ValueError("a pair needs one accepted attempt and one that was not")
+    # The accepted attempts' ranks, less the ranks they would have if they
+    # all sat at the bottom, is the number of (accepted, not) pairs won.
+    won = sum(r for r, y in zip(ranks, ys) if y) - accepted * (accepted + 1) / 2
+    return won / (accepted * rejected)
+
+
+# What the model said, in five ranges: well under even, a little under,
+# even, a little over, well over.
+FLIP_EDGES = (0.30, 0.45, 0.55, 0.70)
+
+
+def coin_flips(base, ps, ys, low=0.40, high=0.60):
+    """The attempts rating alone called close to even -- `low` <= its chance
+    < `high` -- split by what the model said about the same attempts.
+
+    Returns (attempts, rows), one row per range of FLIP_EDGES that has any:
+    (share of those attempts, model's average, rating's average, share
+    accepted). If the model knew nothing the rating did not, every row would
+    be accepted about half the time; how far the rows spread is what the
+    model knows that the rating does not.
+    """
+    flips = [k for k, b in enumerate(base) if low <= b < high]
+    groups = defaultdict(list)
+    for k in flips:
+        groups[bisect.bisect_right(FLIP_EDGES, ps[k])].append(k)
+    rows = []
+    for g in sorted(groups):
+        ks = groups[g]
+        rows.append((len(ks) / len(flips), sum(ps[k] for k in ks) / len(ks),
+                     sum(base[k] for k in ks) / len(ks), sum(ys[k] for k in ks) / len(ks)))
+    return len(flips), rows
+
+
+def print_plain(base, ps, ys):
+    """The two measures above, as run_forward prints them."""
+    if 0 < sum(ys) < len(ys):
+        print(f"  pick one accepted, one not: rating alone picks right {pair_accuracy(base, ys):.1%}, "
+              f"the model {pair_accuracy(ps, ys):.1%}")
+    n, rows = coin_flips(base, ps, ys)
+    if not n:
+        return
+    print(f"  rating alone said 40-60% for {n:,} attempts; by what the model said:")
+    print(f"{'':>6}{'share':>7}{'model said':>12}{'rating said':>13}{'accepted':>10}")
+    for share, said, rating, real in rows:
+        print(f"{'':>6}{share:>7.0%}{said:>12.0%}{rating:>13.0%}{real:>10.0%}")
+
+
 def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None, contest_of=None):
     """The shipped files, on the first attempts made since `since`.
 
@@ -956,6 +1037,8 @@ def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None, contest_
     low, high = interval(data, window, base, ps)
     print(f"  the gap is {rb['total'] - rm['total']:.4f}; with other people sampled it would "
           f"fall between {low:.4f} and {high:.4f} (95%)")
+    print("\nin plainer terms, by attempt:")
+    print_plain(base, ps, [data.y[i] for i in window])
 
     # The same, split by whether the file knew the problem. A problem
     # released after the fit has no difficulty of its own until the next one:
@@ -994,6 +1077,7 @@ def run_forward(data, fitted, baseline, since=FORWARD_FROM, users=None, contest_
             if worth < FEW_CONTESTS:
                 print(f"  about {worth:.1f} contests' worth of attempts: even the second interval "
                       "is too narrow to settle anything")
+        print_plain(part_base, part_ps, [data.y[i] for i in idx])
 
 
 def main():

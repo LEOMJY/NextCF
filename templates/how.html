@@ -149,6 +149,67 @@
       refitted every month.
     </p>
 
+    {# In plainer terms (2026-11-15). Log loss is what the project decides
+       by, but a difference in its second decimal does not say what a
+       visitor would notice. These two say the same gap about single
+       attempts. From web.PLAIN: the next forward window, five weeks long, on
+       the problems the model already knew -- the only ones the five are
+       chosen from (ADR 0023) -- with the first measure for every problem as
+       well, so the choice of part hides nothing. #}
+    <h2>What the difference means</h2>
+    <p>
+      Log loss is the fair score, but a difference in its second decimal is
+      hard to feel. Here is the same gap two plainer ways, from the next check
+      of the same kind: the model that was live from {{ plain.since }}, on the
+      {{ plain.attempts }} first attempts made in the five weeks after its data
+      ended, on problems it already knew &mdash; the kind the five are chosen
+      from.
+    </p>
+    <p>
+      <strong>Pick two attempts</strong>, one that was accepted and one that
+      was not, and ask which was the likelier. Rating alone picks the right
+      one {{ "%.0f"|format(plain.pairs[0]) }}% of the time, where tossing a
+      coin would manage 50%. The model picks it
+      {{ "%.0f"|format(plain.pairs[1]) }}% of the time. Counting the problems
+      released after it was fitted as well: {{ "%.0f"|format(plain.pairs_all[0]) }}%
+      and {{ "%.0f"|format(plain.pairs_all[1]) }}%.
+    </p>
+    <p>
+      <strong>Take the attempts rating alone called a coin toss</strong>
+      &mdash; a 40% to 60% chance for the person trying &mdash;
+      {{ plain.flips }} of them. They were not coin tosses, and the model
+      could tell which were which:
+    </p>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">Model said</th>
+            <th class="num">Rating said</th>
+            <th class="num">Accepted</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for share, said, rating, real in plain.rows %}
+            <tr>
+              <td class="num">{{ said }}%</td>
+              <td class="num">{{ rating }}%</td>
+              <td class="num">{{ real }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Rating alone said about half for every row. But {{ plain.rows[0][0] }}%
+      of these attempts were accepted only {{ plain.rows[0][3] }}% of the
+      time, and {{ plain.rows[-1][0] }}% were accepted {{ plain.rows[-1][3] }}%
+      of the time. Five problems picked as even chances by rating alone would
+      hold {{ "%.1f"|format(plain_far) }} of those on average. Like every table
+      on this page, these are problems people chose for themselves; what that
+      leaves out is below.
+    </p>
+
     <h2>Does 50% mean 50%?</h2>
     <p>
       A probability is only worth showing if it comes true as often as it

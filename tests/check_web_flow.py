@@ -386,9 +386,11 @@ def how_page_holds_the_section_9_number():
     for value in (fw["baseline"], fw["model"]):
         assert f"{value:.4f}" in html, f"the forward test's {value:.4f} is not on /how"
     cells = html.count('<td class="num">')
-    # Two tables of strata with a total each, and one calibration table of
-    # three columns: what the model said, 2026, and after it shipped.
-    expected = (2 * len(ev["strata"]) + 2) + (2 * len(fw["strata"]) + 2) + 3 * len(ev["calibration"])
+    # Two tables of strata with a total each, one calibration table of three
+    # columns -- what the model said, 2026, and after it shipped -- and the
+    # coin tosses' three: model said, rating said, accepted.
+    expected = ((2 * len(ev["strata"]) + 2) + (2 * len(fw["strata"]) + 2) + 3 * len(ev["calibration"])
+                + 3 * len(web.PLAIN["rows"]))
     assert cells == expected, f"{cells} number cells on /how, expected {expected}"
     spec = Path("docs/spec.md").read_text(encoding="utf-8")
     section9 = spec[spec.index("## 9. How we will know it worked"):spec.index("## 10.")]
@@ -422,6 +424,43 @@ def how_page_holds_the_section_9_number():
 
 
 check("/how shows section 9's number, and it is the one the spec records", how_page_holds_the_section_9_number)
+
+
+def how_page_says_the_difference_in_plainer_terms():
+    """Added 2026-11-15: the same gap as single attempts -- a pair picked
+    right, and what rating alone's coin tosses turned out to be. Every
+    number from web.PLAIN, the same ones spec section 9 records, and the
+    sentence under the table about the two rows it names."""
+    plain = web.PLAIN
+    _, html = get("/how")
+    flat = " ".join(html.split())
+    for rating, ours in (plain["pairs"], plain["pairs_all"]):
+        assert f"{rating:.0f}%" in flat and f"{ours:.0f}%" in flat, (rating, ours)
+    assert f"Rating alone picks the right one {plain['pairs'][0]:.0f}% of the time" in flat
+    assert f"The model picks it {plain['pairs'][1]:.0f}% of the time" in flat
+    assert f"{plain['flips']} of them" in flat and f"on the {plain['attempts']} first attempts" in flat
+    for share, said, rating, real in plain["rows"]:
+        row = " ".join(f'<td class="num">{value}%</td>' for value in (said, rating, real))
+        assert row in flat, f"no row reads {said}% / {rating}% / {real}%"
+    # The rows are what coin_flips returns: shares of one whole, the model's
+    # ranges in order, and the rating near even in every one -- which is the
+    # point the sentence makes.
+    assert abs(sum(share for share, *_ in plain["rows"]) - 100) <= 2, "the shares do not add up to the whole"
+    saids = [said for _, said, _, _ in plain["rows"]]
+    assert saids == sorted(saids) and saids[0] < 30 and saids[-1] >= 70, saids
+    assert all(40 <= rating < 60 for _, _, rating, _ in plain["rows"]), "a row the rating did not call even"
+    first, last = plain["rows"][0], plain["rows"][-1]
+    assert (f"But {first[0]}% of these attempts were accepted only {first[3]}% of the time, "
+            f"and {last[0]}% were accepted {last[3]}% of the time") in flat
+    assert f"would hold {5 * (first[0] + last[0]) / 100:.1f} of those on average" in flat
+    spec = Path("docs/spec.md").read_text(encoding="utf-8")
+    section9 = spec[spec.index("## 9. How we will know it worked"):spec.index("## 10.")]
+    flat9 = " ".join(section9.split())
+    assert f"{plain['pairs'][0]}% and {plain['pairs'][1]}%" in flat9, "spec section 9 does not record the pairs"
+    assert plain["flips"] in flat9, "spec section 9 does not record the coin tosses"
+
+
+check("/how says the difference in plainer terms, from web.PLAIN", how_page_says_the_difference_in_plainer_terms)
 
 
 def the_tables_on_how_fit_a_phone():
