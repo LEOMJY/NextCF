@@ -1409,7 +1409,9 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   stays, and the tool pages are next, on white.
   Still owed:
   the brief's five-second test on two or three Codeforces users, which was
-  meant to come before the choice.
+  meant to come before the choice. *11-16:* its people, its questions and
+  what counts as passing are written down before it is run, in
+  `docs/five-second-test.md`.
 - **Should the results page ask Codeforces by itself?** Raised 2026-10-11,
   when the author looked for a "solved" button and found none. Solved is
   read from the history (ADR 0026) and a history counts as fresh for ten
