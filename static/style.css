@@ -2321,8 +2321,13 @@ td {
 
   /* The problem's column is about 200 pixels on a phone, beside the rating
      and the chance, and three buttons want about 230: they keep their
-     width and wrap, rather than being squeezed under their own words. */
-  td {
+     width and wrap, rather than being squeezed under their own words.
+     A column's heading steps down with its cells. A right-aligned heading
+     ends where its padding starts, and with 16 pixels against the cells'
+     8, "Rating", "Chance" and "Solved" stood 8 pixels left of their own
+     figures (found 2026-11-15). */
+  td,
+  thead th {
     padding-right: var(--s1);
   }
 

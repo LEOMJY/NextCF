@@ -880,6 +880,27 @@ def a_rows_three_buttons_stay_on_one_line_on_a_phone(css=None):
     assert re.search(r"\.verdict-form \{[^}]*flex-wrap: wrap", narrow), "nothing for a browser without containment"
 
 
+def a_columns_heading_ends_where_its_figures_end_on_a_phone(css=None):
+    """Found 2026-11-15, fixed 2026-12-02: on a phone a cell's right padding
+    steps down to 8 pixels and a heading's stayed at 16, so every
+    right-aligned heading -- "Rating", "Chance", "Solved" -- stood 8 pixels
+    left of its own figures. Whatever the phone gives a cell, it gives the
+    heading over it."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    narrow = bare.split("@media (max-width: 640px)", 1)[1].split("{", 1)[1].split("\n}\n", 1)[0]
+    padding = {}
+    for rule in re.finditer(r"([^{}]+)\{([^{}]*)\}", narrow):
+        value = re.search(r"padding-right:\s*([^;]+);", rule.group(2))
+        if value:
+            for selector in rule.group(1).split(","):
+                padding[" ".join(selector.split())] = value.group(1).strip()
+    assert "td" in padding, "a cell's padding no longer steps down on a phone"
+    assert padding.get("thead th") == padding["td"], \
+        f"on a phone a heading has {padding.get('thead th', 'its wider')} padding and its cells {padding['td']}"
+
+
 def a_press_comes_back_to_where_it_was_made():
     """Found 2026-09-28 at phone width: every button reloaded the page at its
     top, 700 to 1,200 pixels from the row pressed. A press on a row comes
@@ -1225,6 +1246,8 @@ check("the icon is served, and its old address redirects", the_icon_is_served_an
 check("the buttons are targets a finger can hit", the_buttons_are_targets_a_finger_can_hit)
 check("a fold's words sit in the middle of its 44 pixels", a_folds_words_sit_in_the_middle_of_its_44_pixels)
 check("a row's three buttons stay on one line on a phone", a_rows_three_buttons_stay_on_one_line_on_a_phone)
+check("a column's heading ends where its figures end on a phone",
+      a_columns_heading_ends_where_its_figures_end_on_a_phone)
 check("the landing page does not scroll past the continue box",
       the_landing_page_does_not_scroll_past_the_continue_box)
 check("a press comes back to where it was made", a_press_comes_back_to_where_it_was_made)

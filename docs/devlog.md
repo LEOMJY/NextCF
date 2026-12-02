@@ -7102,3 +7102,30 @@ what the five are chosen from; the page says so, and gives the pair measure
 over every problem too (62% and 70%), so the choice of part hides nothing.
 The numbers live in `web.PLAIN` and in spec section 9, and a check holds the
 page, the constant and the spec to the same values.
+
+## 2026-12-02 — A heading over its own figures
+
+On a phone a cell's right padding drops from 16 pixels to 8, so that the
+rating and the chance fit beside a problem's name. The column headings kept
+16. A right-aligned heading ends where its padding begins, so every heading
+over a column of numbers stood 8 pixels left of its own figures: "Rating"
+and "Chance" over the five, "Solved" and "Avg rating" in the topics,
+"Solved" in past plans, and "Rating only" and "This model" in the first two
+tables on /how. It was found on 2026-11-15 while the phone buttons were
+being measured, and left for a change of its own. The other two tables on
+/how were never off: on a phone their cells and headings already share one
+rule.
+
+The heading now steps down with its cells, in the same rule. Measured at
+375 and 320 pixels on the results page and /how: each heading's last letter
+ends on the same pixel as the figures under it, and nothing scrolls
+sideways. The chance's yellow highlight has 3 pixels of padding each side,
+so "Chance" lines up with the yellow and the digits sit just inside it, at
+every width; that is how it was drawn, and it stays. A check reads the
+phone block of the stylesheet and fails if a heading's padding differs from
+a cell's. Run against the stylesheet from before the change, it fails.
+
+The README's status table still listed "the results page drawn as cards"
+as next, three weeks after the card table left the stylesheet. It now
+lists what stands before v1.0: the five-second test and the paid disk. The
+v1.0 target of mid-November is marked as missed, with no new date yet.
