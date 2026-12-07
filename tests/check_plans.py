@@ -1444,10 +1444,31 @@ def the_five_sit_in_one_frame(css=None):
     assert rule and rule.start() < band.start(), "the plain headings' rule comes later and wins"
 
 
+def the_column_is_centred_and_the_head_stands_over_it(css=None):
+    """2026-12-06: left-aligned, the column left 800 empty pixels on one side
+    of a 2000-pixel window. It is centred, and the head's contents follow
+    it, so "NextCF" still stands over its left edge (measured: 402 pixels
+    for the name, the page's title and the frame at 2000 wide; 16 for all
+    three on a phone). The poster has no column and keeps the gutter."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    column = re.search(r"\nmain,\s*\.site-foot \{([^}]*)\}", bare)
+    assert column and "margin-inline: auto" in column.group(1), "the column is not centred"
+    assert "var(--column)" in column.group(1), column.group(1)
+    head = re.search(r"\n\.site-head \{([^}]*)\}", bare)
+    for side in ("left", "right"):
+        assert f"padding-{side}: max(var(--gutter), calc((100% - var(--column)) / 2))" in head.group(1), \
+            f"the head's {side} edge does not follow the column"
+    poster = re.search(r"\n\.poster \.site-head \{([^}]*)\}", bare)
+    assert poster and "padding-left: var(--gutter)" in poster.group(1), "the poster's head moved in too"
+
+
 print("\nthe ridge on white")
 check("the results page is the ridge on white", the_results_page_is_the_ridge_on_white)
 check("the field over the five has what it needs", the_field_over_the_five_has_what_it_needs)
 check("the five sit in one frame", the_five_sit_in_one_frame)
+check("the column is centred and the head stands over it", the_column_is_centred_and_the_head_stands_over_it)
 
 print(f"\n{passed} passed, {failed} failed")
 shutil.rmtree(SCRATCH, ignore_errors=True)

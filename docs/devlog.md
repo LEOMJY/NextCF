@@ -7197,3 +7197,24 @@ the live site. On a 375 × 812 phone the first of the five starts at 712
 pixels, not in the top half (406). The field over the five takes 313 pixels
 on a phone, and nobody measured the rule again after it went in on 11-07.
 With the frame it is 691. To be fixed as its own change.
+
+## 2026-12-06, later still — The column in the middle
+
+The tool pages' column was left-aligned on purpose, so that its left edge
+was the head's. On a 2000-pixel window that left about 800 empty pixels on
+the right and none on the left, and the page read as parked in a corner.
+
+Now the column (1180 pixels inside the gutters, a new token, `--column`) is
+centred with `margin-inline: auto`, and the head's contents follow it with
+one padding: `max(gutter, (100% - column) / 2)` on each side. The yellow
+band still runs the full width; only what is in it moves. On a window
+narrower than the column the max() picks the gutter, so phones and laptops
+are unchanged. The landing page has no column and keeps its gutter.
+
+Measured at 2000 wide on the results page, /how and /privacy: the name in
+the head, the page's title and the frame round the five all start at 402
+pixels, and the head's links end where the frame ends. At 1280 and 375 the
+same three line up at the gutter, with no sideways scroll. /how and
+/privacy keep their text at the reading measure, so on a wide window their
+text sits in the left part of the centred column, under rules that run its
+whole width.

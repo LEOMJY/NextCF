@@ -302,6 +302,10 @@
      it, so one left edge runs from the name at the top to the last line. */
   --gutter: clamp(16px, 2.8vw, 44px);
 
+  /* The tool pages' column, inside the gutters: main, the foot, and the
+     head's contents all line up on it, centred in the window. */
+  --column: 1180px;
+
   /* The unit the handle form is built in. 14 pixels, except on the landing
      page's first screen, which scales it with the poster (.hero). */
   --e: 14px;
@@ -453,6 +457,17 @@ time {
   padding-top: 14px;
   padding-bottom: 14px;
   background: var(--brand);
+  /* The band runs the full width; what is in it stands over the column
+     below, "NextCF" over its left edge and the links over its right. On a
+     window narrower than the column, the gutter as before. */
+  padding-left: max(var(--gutter), calc((100% - var(--column)) / 2));
+  padding-right: max(var(--gutter), calc((100% - var(--column)) / 2));
+}
+
+/* The poster has no column: its head keeps the gutter. */
+.poster .site-head {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 
 .site-foot {
@@ -504,10 +519,14 @@ time {
 }
 
 /* A column, not a poster: a table's rows read badly two thousand pixels
-   wide. Left-aligned, so its edge is the head's. */
+   wide. Centred since 2026-12-06: left-aligned, a 2000-pixel window left
+   800 empty pixels on one side, and the page read as parked in a corner.
+   The head's contents follow it (.site-head), so its edges are still the
+   head's. */
 main,
 .site-foot {
-  max-width: calc(1180px + 2 * var(--gutter));
+  max-width: calc(var(--column) + 2 * var(--gutter));
+  margin-inline: auto;
 }
 
 main {

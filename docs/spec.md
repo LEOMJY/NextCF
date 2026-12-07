@@ -875,7 +875,10 @@ values with `class="poster"` (ADR 0031, "one set of values"). Hovered links
 and the focus ring became ink, the one visible change meant: yellow on white
 cannot be read. *2026-12-06:* on the results page the plan is framed in ink
 and its heading is the frame's yellow band, "act here", so the five are the
-one region that leads; Topics and Submissions keep the plain rule.
+one region that leads; Topics and Submissions keep the plain rule. The
+same day the tool pages' column was centred in the window, with the head's
+contents standing over it; it had been left-aligned, which left a wide
+window empty on one side.
 
 Because every value is a token in one file, changing type, colour and
 spacing later is a one-file change. Layout can change too, at any point. It
