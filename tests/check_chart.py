@@ -98,7 +98,7 @@ def seed():
 seed()
 HTML = client.get("/results/chartuser").get_data(as_text=True)
 # Since ADR 0025 each topic name is a link to that topic's five.
-ROWS = re.findall(r'<tr style="--bar: ([\d.]+)%">\s*<th scope="row" class="topic-name">\s*<a [^>]*>([^<]+)', HTML)
+ROWS = re.findall(r'<tr style="--bar: ([\d.]+)%"(?: class="[^"]*")?>\s*<th scope="row" class="topic-name">\s*<a [^>]*>([^<]+)', HTML)
 BARS = {tag.strip(): float(pct) for pct, tag in ROWS}
 
 print("topic chart")
@@ -128,9 +128,34 @@ def a_single_solve_is_floored_so_it_can_be_seen():
 def nothing_solved_draws_nothing():
     """The floor must never turn "none" into "a little"."""
     assert BARS["geometry"] == 0.0, BARS
-    row = re.search(r'--bar: [\d.]+%">\s*<th[^>]*>\s*<a[^>]*>geometry</a>\s*</th>(.*?)</tr>', HTML, re.S)
+    row = re.search(r'--bar: [\d.]+%"(?: class="[^"]*")?>\s*<th[^>]*>\s*<a[^>]*>geometry</a>\s*</th>(.*?)</tr>', HTML, re.S)
     assert row, "no geometry row found"
     assert "0<span" in row.group(1) or ">0<" in row.group(1), "geometry should show 0 solved"
+
+
+def each_bar_is_in_the_rank_colour_of_its_average():
+    """2026-12-06: a bar is drawn in the rank colour of its topic's average
+    solved rating, read from the rounded average printed beside it. greedy,
+    dp and flows average 1200, the first rating of pupil, not the last of
+    newbie; sortings averages its two rated solves, 1600, expert; geometry
+    has nothing solved, so no rank and the plain grey bar."""
+    ranks = dict(
+        (tag, cls) for cls, tag in re.findall(
+            r'<tr style="--bar: [\d.]+%"(?: class="([^"]*)")?>\s*<th[^>]*>\s*<a[^>]*>([^<]+)</a>', HTML)
+    )
+    assert ranks["greedy"] == "has-rank rank-pupil", ranks
+    assert ranks["dp"] == "has-rank rank-pupil", ranks
+    assert ranks["sortings"] == "has-rank rank-expert", ranks
+    assert ranks["geometry"] == "", "a topic with nothing solved claims a rank colour"
+    assert [r["rank"] for r in web.topic_rows([
+        {"tag": "a", "solved": 1, "attempted": 1, "rated_solved": 1, "mean_solved_rating": 1199.6},
+        {"tag": "b", "solved": 1, "attempted": 1, "rated_solved": 0, "mean_solved_rating": None},
+    ])] == ["pupil", None], "the rank is not read from the rounded average"
+    css = Path("static/style.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.topics tbody tr\.has-rank\s*\{([^}]*)\}", css)
+    assert rule and "var(--rank)" in rule.group(1), "no rule draws the bar in its rank colour"
+    jsx = Path("frontend/src/TopicChart.jsx").read_text(encoding="utf-8")
+    assert "has-rank rank-${t.rank}" in jsx, "the island draws the chart without the rank colour"
 
 
 check("the page renders, with bar rows and no template syntax", the_page_rendered_at_all)
@@ -138,6 +163,7 @@ check("the biggest topic fills the row", the_biggest_topic_fills_the_row)
 check("the rest are proportional to it", the_rest_are_proportional_to_it)
 check("a single solve is floored to 1% so it can be seen", a_single_solve_is_floored_so_it_can_be_seen)
 check("nothing solved draws nothing", nothing_solved_draws_nothing)
+check("each bar is in the rank colour of its average", each_bar_is_in_the_rank_colour_of_its_average)
 
 
 # --------------------------------------------------------------- what it says

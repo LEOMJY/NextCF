@@ -878,7 +878,11 @@ and its heading is the frame's yellow band, "act here", so the five are the
 one region that leads; Topics and Submissions keep the plain rule. The
 same day the tool pages' column was centred in the window, with the head's
 contents standing over it; it had been left-aligned, which left a wide
-window empty on one side.
+window empty on one side. Each topic's bar is drawn in the rank colour of
+that topic's average solved rating, a light tint with the rank colour as an
+edge where it ends: the colour says how hard the problems solved there were,
+the length still says how many. Not a red-to-green scale of strength: the
+site has measured no topic weakness worth showing (ADR 0014).
 
 Because every value is a token in one file, changing type, colour and
 spacing later is a one-file change. Layout can change too, at any point. It

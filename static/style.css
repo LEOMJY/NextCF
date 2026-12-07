@@ -2159,6 +2159,25 @@ td {
   background-repeat: no-repeat;
 }
 
+/* The bar in the rank colour of the topic's average solved rating
+ * (2026-12-06): the colour means "a rating" everywhere on the site, so the
+ * bar's colour says how hard the problems solved in it were and its length,
+ * as before, says how many. A light tint, so the words on it stay readable,
+ * and the rank colour itself as a 3-pixel edge where the bar ends. A topic
+ * with nothing rated solved has no rank class and keeps the grey bar, and so
+ * does a browser without color-mix(). */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .topics tbody tr.has-rank {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--rank) 22%, var(--bg)) calc(var(--bar) - 3px),
+      var(--rank) calc(var(--bar) - 3px),
+      var(--rank) var(--bar),
+      transparent var(--bar)
+    );
+  }
+}
+
 /* The topic whose five are on screen (ADR 0025). Weight and a solid rule,
    not yellow: yellow means "act here", and this is "you are here". */
 .topics a[aria-current="page"] {

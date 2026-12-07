@@ -7241,3 +7241,31 @@ reads it. A check holds both that and the two-way listeners.
 
 Inverting the lit flag to white, as before, was also wrong once the other
 four fade: it became the faintest of the five. It stays ink.
+
+
+## 2026-12-06, late — Colour on the topic bars
+
+Every bar in the Topics table was the same pale grey, so the table read as
+one block. The first idea was green for the topics with many solves and red
+for the few. That would say "strong here, weak there", which is exactly
+what ADR 0014 measured and found not to be there: knowing a person's topic
+gaps improved the prediction by 0.0002. It would also give green and red a
+second meaning on a page where green already means "solved".
+
+What the bars carry instead is the colour the site already uses for a
+rating everywhere else: the rank colour of the topic's average solved
+rating. A light tint of it fills the bar so the words on it stay readable,
+and the full colour is a 3-pixel edge where the bar ends. Length is still
+how many; colour is now how hard. The rank is read from the rounded
+average, the number printed beside the bar, so a topic averaging 1199.6 is
+shown as 1200 and coloured pupil rather than newbie. A topic with nothing
+rated solved has no rank and keeps the grey bar, as does a browser too old
+for color-mix().
+
+What it looks like in practice: a newer account's table is mostly grey,
+because most of its averages sit under 1200. That is the honest picture,
+not a fault. On a short bar the edge can cross the topic's name; left as
+it is for now.
+
+The template and the React chart both set the class, and a check holds the
+two together with the rule in the stylesheet.

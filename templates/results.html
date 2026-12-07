@@ -558,7 +558,7 @@
                like it. Each name is a link to that topic's five (ADR 0025),
                marked when it is the one on screen. #}
             {% for t in topics %}
-              <tr style="--bar: {{ t.width }}%">
+              <tr style="--bar: {{ t.width }}%"{% if t.rank %} class="has-rank rank-{{ t.rank }}"{% endif %}>
                 <th scope="row" class="topic-name">
                   <a href="{{ url_for('results', handle=handle, topic=t.tag) }}"
                      {% if t.tag == recs.topic %}aria-current="page"{% endif %}>{{ t.tag }}</a>

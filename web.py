@@ -2036,6 +2036,18 @@ def topic_rows(rows):
                 0.0 if row["solved"] == 0
                 else max(1.0, round(100 * row["solved"] / widest, 1))
             ),
+            # The rank whose colour the bar is drawn in: the rank of a person
+            # rated at this topic's average (2026-12-06). The colour already
+            # means "a rating" everywhere else on the site, so the bar says
+            # how hard the solved problems in it were, and its length still
+            # says how many. Read from the rounded mean, the number printed
+            # beside it, so the two never disagree at a boundary. None when
+            # nothing rated was solved: no colour to claim.
+            "rank": (
+                rarity(round(row["mean_solved_rating"]))[0]
+                if row["mean_solved_rating"] is not None
+                else None
+            ),
         }
         for row in rows
     ]

@@ -50,8 +50,13 @@ export default function TopicChart({ topics, otherTopics, totals, current, urls,
             <tbody>
               {topics.map((t) => (
                 // --bar is read by the gradient in style.css: the row's own
-                // background is the bar, as in the template.
-                <tr key={t.tag} style={{ '--bar': `${t.width}%` }}>
+                // background is the bar, as in the template, and the rank
+                // class gives it the colour of the topic's average rating.
+                <tr
+                  key={t.tag}
+                  style={{ '--bar': `${t.width}%` }}
+                  className={t.rank ? `has-rank rank-${t.rank}` : undefined}
+                >
                   <th scope="row" className="topic-name">
                     <TopicLink tag={t.tag} current={current} urls={urls} onChoose={onChoose} />
                   </th>
