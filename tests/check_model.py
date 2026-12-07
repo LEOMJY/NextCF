@@ -463,10 +463,11 @@ def yellow_and_green_each_keep_one_meaning():
 
     assert not users("--accent", "color"), f"text drawn in the accent: {users('--accent', 'color')}"
     # The main buttons -- the landing page's two, "Check what I solved",
-    # "Next five" -- the highlighter, and a focused field's edge, the form
-    # saying "type here".
+    # "Next five" -- the highlighter, a focused field's edge, the form
+    # saying "type here", and the band over the five (2026-12-06), the
+    # region of the results page where the visitor acts.
     yellow = {".handle-form button", ".continue a", ".resync button", ".plan-next button.primary",
-              ".chance span", ".handle-form input:focus"}
+              ".chance span", ".handle-form input:focus", ".recs > h2"}
     unexpected = [s for s in users("--accent") if s not in yellow]
     assert not unexpected, f"new users of yellow: {unexpected}"
     # An OK verdict's mark, a plan's solved mark -- the same meaning on a

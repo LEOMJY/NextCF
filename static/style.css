@@ -2011,6 +2011,44 @@ td {
   margin: var(--s1) 0 var(--s2);
 }
 
+/* THE FIVE IN A FRAME (2026-12-06). Under the field, the five's section
+   looked like the two after it: the same rule, the same heading, so the
+   page had no one thing to do. Now the whole plan -- its line, the five,
+   and the buttons that belong to it -- sits in an ink frame, and the
+   heading is the frame's top band in yellow, because yellow means "act
+   here" and this is where the visitor acts. Topics and Submissions keep
+   the plain rule, a step behind it. Comes after `.tool h2` so the band
+   wins over the rule at the same specificity. */
+.recs {
+  margin-top: var(--s3);
+  border: 2px solid var(--ink);
+  padding: 0 var(--s3) var(--s3);
+}
+
+/* Its bottom margin collapses with whatever line comes first under it --
+   the topic's scope, the plan's status, or a state's one sentence -- so
+   each of them starts one step below the band. */
+.recs > h2 {
+  margin: 0 calc(-1 * var(--s3)) var(--s2);
+  padding: 10px var(--s3) 8px;
+  border-top: 0;
+  border-bottom: 2px solid var(--ink);
+  background: var(--accent);
+  font: 800 var(--text-title) / 1 var(--display);
+  letter-spacing: -0.01em;
+}
+
+/* Inside the frame the table's own heavy top rule would be a second ink
+   line just under the band's; a hairline is enough. And the last row needs
+   no rule of its own above the frame's buttons. */
+.recs .rec-table {
+  border-top: 1px solid var(--line);
+}
+
+.recs .rec-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 .footnote {
   color: var(--muted);
   font-size: var(--text-small);
@@ -2265,6 +2303,17 @@ td {
 /* ------------------------------------------------------------------ narrow */
 
 @media (max-width: 640px) {
+  /* The frame round the five: a phone has the least width, so its inside
+     steps down to 16. */
+  .recs {
+    padding: 0 var(--s2) var(--s2);
+  }
+
+  .recs > h2 {
+    margin: 0 calc(-1 * var(--s2)) var(--s2);
+    padding: 8px var(--s2) 6px;
+  }
+
   /* "constructive algorithms" is 23 characters, which is most of a phone's
      width at body size. The whole table drops a step rather than only the
      label, so the columns still look like one table. */

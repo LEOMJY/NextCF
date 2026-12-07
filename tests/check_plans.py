@@ -1426,9 +1426,28 @@ def the_field_over_the_five_has_what_it_needs():
         assert web.strip_data({"state": "ok", "computed": None}) is None
 
 
+def the_five_sit_in_one_frame(css=None):
+    """2026-12-06: under the field, the five's section looked like Topics and
+    Submissions after it -- the same rule, the same heading -- so the page
+    had no one thing to do. The whole plan is framed in ink, and its heading
+    is the frame's band in yellow, "act here". The band comes after the
+    rule every other heading has, which it would otherwise lose to."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    frame = re.search(r"\n\.recs \{([^}]*)\}", bare)
+    assert frame and "border: 2px solid var(--ink)" in frame.group(1), "the five have no frame"
+    band = re.search(r"\n\.recs > h2 \{([^}]*)\}", bare)
+    assert band and "background: var(--accent)" in band.group(1), "the five's heading is not a band"
+    assert "border-top: 0" in band.group(1), "the band keeps the plain headings' rule on top of it"
+    rule = re.search(r"\n\.tool h2 \{", bare)
+    assert rule and rule.start() < band.start(), "the plain headings' rule comes later and wins"
+
+
 print("\nthe ridge on white")
 check("the results page is the ridge on white", the_results_page_is_the_ridge_on_white)
 check("the field over the five has what it needs", the_field_over_the_five_has_what_it_needs)
+check("the five sit in one frame", the_five_sit_in_one_frame)
 
 print(f"\n{passed} passed, {failed} failed")
 shutil.rmtree(SCRATCH, ignore_errors=True)

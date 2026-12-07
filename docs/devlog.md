@@ -7166,3 +7166,34 @@ the reasons):
 
 /privacy says the tag is kept, naming the parameter from the code, and a
 check fails if it stops saying so.
+
+## 2026-12-06, later — The five in a frame
+
+After a while with the results page, the five did not stand out. Under the
+field, the "Next" section had the same 2px rule and the same heading as
+Topics and Submissions after it, so the eye had three equal sections to
+choose from and nothing said which one was the job. Checklist rule 3, one
+thing is largest, was failing at the scale of the whole page.
+
+Tried as a one-off page first, with the real page underneath and one extra
+stylesheet over it, and kept: the whole plan -- its status line, the five,
+"Check what I solved" and "Swap the five" -- now sits in a 2px ink frame,
+and its heading is the frame's top band in yellow. Yellow already meant "act
+here" (the main buttons, the highlighter under a chance), and this is the
+region where the visitor acts, so the band is a fourth user of the same
+meaning, not a new one. The check that holds yellow to one meaning names it.
+
+Two things broke on the way, both caught by existing checks:
+
+- The phone rules went into a second `@media (max-width: 640px)` block, and
+  two checks read only the first such block, so they lost the rules they
+  look for. One block per width, as before.
+- The band only wins over `.tool h2` (the rule every heading has) because it
+  comes later in the file at the same specificity -- the same trap as the
+  fold padding on 2026-11-08. A new check holds the order.
+
+Found while measuring, not caused by the frame: checklist rule 13 fails on
+the live site. On a 375 × 812 phone the first of the five starts at 712
+pixels, not in the top half (406). The field over the five takes 313 pixels
+on a phone, and nobody measured the rule again after it went in on 11-07.
+With the frame it is 691. To be fixed as its own change.
