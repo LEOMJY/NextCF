@@ -7129,3 +7129,40 @@ The README's status table still listed "the results page drawn as cards"
 as next, three weeks after the card table left the stylesheet. It now
 lists what stands before v1.0: the five-second test and the paid disk. The
 v1.0 target of mid-November is marked as missed, with no new date yet.
+
+## 2026-12-06 — Which post brought them
+
+The launch is planned as more than one post -- a Codeforces blog, Reddit,
+maybe a Chinese forum -- and the visits table could not tell them apart. On
+purpose: ADR 0017 keeps no referrer, so /privacy can stay short. The
+question "which post worked" still matters, so the links carry the answer
+instead of the browser: each post links to the site with its own tag,
+`/?from=cf`, `/?from=reddit`, and the visit keeps the tag in a new column.
+
+A few things were decided along the way (ADR 0017's amendment of today has
+the reasons):
+
+- A person is counted under the tag on their **first** visit. Somebody who
+  was already here and clicked a post later was not brought by that post.
+  Finding "first" needs a window function -- `row_number() OVER (PARTITION
+  BY visitor_id ORDER BY visited_at, id)` numbers each visitor's rows in time
+  order without merging them the way GROUP BY would -- with the row id to
+  break a tie between two visits in the same second.
+- A link is text anybody can edit, so only a short lowercase word is kept,
+  and everything else is dropped before it reaches the database. A check
+  sends a name, an email address, markup, Chinese characters, a 25-letter
+  word and an empty tag, and expects none of them stored. Removing the
+  pattern makes it fail on the first one.
+- The rule lives in web.py, not in a CHECK in the table: changing a CHECK in
+  SQLite means rebuilding the table, and what a tag may look like is likely
+  to change.
+- The column comes last in schema.sql because ALTER TABLE ADD COLUMN puts it
+  last in an older file. A new database and a migrated one now have the same
+  columns in the same order, and a check migrates an old table twice to show
+  it.
+- The visit-counting WHERE clause ("not the author") moved into one helper
+  that both the totals and the per-tag breakdown use, and a check holds the
+  groups to add up to the totals.
+
+/privacy says the tag is kept, naming the parameter from the code, and a
+check fails if it stops saying so.

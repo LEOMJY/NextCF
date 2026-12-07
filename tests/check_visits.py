@@ -143,6 +143,33 @@ def a_first_visit_is_recorded_with_a_new_cookie():
     assert written[0]["handle"] is None, written[0]["handle"]
     assert written[0]["visitor_id"] == cookie_value(response), "row and cookie disagree"
     assert web.VISITOR_ID_PATTERN.match(written[0]["visitor_id"]), written[0]["visitor_id"]
+    assert written[0]["source"] is None, f"a link with no tag was given one: {written[0]['source']}"
+
+
+def a_tagged_link_records_its_tag():
+    """ADR 0017, amendment of 2026-12-06: each post links with its own tag,
+    and the visit keeps it. The page is still "/", not "/?from=cf": the path
+    says which page, the tag says which post."""
+    clear()
+    client = fresh_client()
+    assert client.get("/?from=cf").status_code == 200
+    fresh_client().get("/how?from=Reddit")          # case does not make a second post
+    written = rows()
+    assert [(row["path"], row["source"]) for row in written] == [("/", "cf"), ("/how", "reddit")], \
+        [(row["path"], row["source"]) for row in written]
+
+
+def a_tag_that_is_not_a_short_word_is_dropped():
+    """A link is text anybody can edit. Whatever is typed into ?from= that is
+    not a short lowercase word -- a name, an email address, markup, another
+    alphabet, something long -- is dropped, and the visit is still counted."""
+    for junk in ("john smith", "me@example.com", "<script>", "知乎", "x" * 25, ""):
+        clear()
+        response = fresh_client().get("/", query_string={"from": junk})
+        assert response.status_code == 200, (junk, response.status_code)
+        written = rows()
+        assert len(written) == 1, f"{junk!r}: {len(written)} rows"
+        assert written[0]["source"] is None, f"{junk!r} was kept as {written[0]['source']!r}"
 
 
 def the_same_browser_is_one_person():
@@ -342,7 +369,37 @@ def the_table_holds_only_what_privacy_promises():
         columns = {row[1] for row in conn.execute("PRAGMA table_info(visits)")}
     finally:
         conn.close()
-    assert columns == {"id", "visitor_id", "handle", "path", "visited_at"}, columns
+    assert columns == {"id", "visitor_id", "handle", "path", "visited_at", "source"}, columns
+
+
+def an_older_database_gains_the_source_column():
+    """The live file, once it is on a disk, will have been made before this
+    column existed. init_db adds it, and the rows already there keep NULL:
+    no link carried a tag before."""
+    path = SCRATCH / "old.db"
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        """
+        CREATE TABLE visits (
+            id INTEGER PRIMARY KEY, visitor_id TEXT, handle TEXT COLLATE NOCASE,
+            path TEXT NOT NULL, visited_at TEXT NOT NULL
+        ) STRICT;
+        INSERT INTO visits (visitor_id, handle, path, visited_at)
+             VALUES ('aaaaaaaaaaaaaaaaaaaa', NULL, '/', '2026-11-20T12:00:00Z');
+        """
+    )
+    conn.close()
+
+    db.init_db(path)
+    db.init_db(path)                      # twice: the migration is idempotent
+    conn = db.connect(path)
+    try:
+        columns = [row[1] for row in conn.execute("PRAGMA table_info(visits)")]
+        old = conn.execute("SELECT source FROM visits").fetchall()
+    finally:
+        conn.close()
+    assert columns == ["id", "visitor_id", "handle", "path", "visited_at", "source"], columns
+    assert [row[0] for row in old] == [None], old
 
 
 def no_request_details_are_stored():
@@ -380,13 +437,13 @@ def a_failure_to_record_does_not_break_the_page():
 
 
 # --------------------------------------------------------------- the counting
-def on_a_day(visitor_id, handle, day):
+def on_a_day(visitor_id, handle, day, source=None, time="12:00:00"):
     conn = db.connect()
     try:
         with conn:
             conn.execute(
-                "INSERT INTO visits (visitor_id, handle, path, visited_at) VALUES (?, ?, '/', ?)",
-                (visitor_id, handle, f"{day}T12:00:00Z"),
+                "INSERT INTO visits (visitor_id, handle, path, visited_at, source) VALUES (?, ?, '/', ?, ?)",
+                (visitor_id, handle, f"{day}T{time}Z", source),
             )
     finally:
         conn.close()
@@ -460,7 +517,41 @@ def excluding_a_browser_excludes_everything_it_did():
     assert counts["handles"] == 0, counts
 
 
+def each_person_is_counted_under_the_post_that_brought_them():
+    """By the tag on their FIRST visit, in exactly one group, so the groups
+    add up to the totals -- and the author is left out the same way."""
+    clear()
+    on_a_day("aaaaaaaaaaaaaaaaaaaa", None, "2026-11-20", source="cf")
+    on_a_day("aaaaaaaaaaaaaaaaaaaa", "a_stranger", "2026-11-21")         # came back, untagged
+    on_a_day("bbbbbbbbbbbbbbbbbbbb", None, "2026-11-20", time="09:00:00")
+    on_a_day("bbbbbbbbbbbbbbbbbbbb", None, "2026-11-20", source="reddit")  # here before the post
+    on_a_day("cccccccccccccccccccc", None, "2026-11-20", source="reddit")
+    on_a_day("dddddddddddddddddddd", "the_author", "2026-11-20", source="cf")
+    on_a_day("eeeeeeeeeeeeeeeeeeee", None, "2026-11-22", source="cf")     # same second:
+    on_a_day("eeeeeeeeeeeeeeeeeeee", None, "2026-11-22", source="reddit")  # the first row wins
+
+    exclude = dict(exclude_handles=("the_author",))
+    conn = db.connect()
+    try:
+        groups = db.visits_by_source(conn, **exclude)
+    finally:
+        conn.close()
+    found = {group["source"]: (group["people"], group["used"], group["returned"]) for group in groups}
+    assert found == {"cf": (2, 1, 1), "reddit": (1, 0, 0), None: (1, 0, 0)}, found
+    assert groups[0]["source"] == "cf", "the biggest group is not first"
+
+    totals = counted(**exclude)
+    for key in ("people", "used", "returned"):
+        assert sum(group[key] for group in groups) == totals[key], (key, groups, totals)
+
+
 # ------------------------------------------------------- the page and the code
+def the_privacy_page_names_the_tag_it_keeps():
+    """A column /privacy does not mention is a promise broken quietly."""
+    page = fresh_client().get("/privacy").get_data(as_text=True)
+    assert f"?{web.SOURCE_PARAMETER}=" in page, "/privacy does not say a link's tag is kept"
+
+
 def the_privacy_page_describes_the_cookie_that_is_actually_set():
     """A promise on a page is only worth what the code does. Both numbers on
     /privacy come from web.py's constants, and this fails if they stop
@@ -483,6 +574,8 @@ check("the same browser is one person", the_same_browser_is_one_person)
 check("a cookie that is not ours is replaced", a_cookie_that_is_not_ours_is_replaced)
 check("the results page records the handle", the_results_page_records_the_handle)
 check("/how and /privacy are recorded", how_and_privacy_are_recorded)
+check("a tagged link records its tag", a_tagged_link_records_its_tag)
+check("a tag that is not a short word is dropped", a_tag_that_is_not_a_short_word_is_dropped)
 
 print("\nwhat is not counted")
 check("the polling progress page is not counted", the_progress_page_is_not_counted)
@@ -499,6 +592,7 @@ check("Secure through the real server, with serve.py's options", the_cookie_is_s
 
 print("\nwhat is never stored")
 check("the table holds only what /privacy promises", the_table_holds_only_what_privacy_promises)
+check("an older database gains the source column", an_older_database_gains_the_source_column)
 check("no IP, user agent or referrer reaches the database", no_request_details_are_stored)
 check("a failure to record does not break the page", a_failure_to_record_does_not_break_the_page)
 
@@ -508,8 +602,11 @@ check("a second day is a return", a_second_day_is_a_return)
 check("handles are counted separately from cookies", handles_are_counted_separately_from_cookies)
 check("the author is excluded by handle and by browser", the_author_is_excluded_by_handle_and_by_browser)
 check("excluding a browser excludes everything it did", excluding_a_browser_excludes_everything_it_did)
+check("each person is counted under the post that brought them",
+      each_person_is_counted_under_the_post_that_brought_them)
 
 print("\nthe page and the code")
+check("/privacy names the tag it keeps", the_privacy_page_names_the_tag_it_keeps)
 check("/privacy describes the cookie that is actually set", the_privacy_page_describes_the_cookie_that_is_actually_set)
 
 print(f"\n{passed} passed, {failed} failed")

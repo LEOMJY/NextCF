@@ -146,3 +146,45 @@ the definition of done.
 - **The prices above are dated.** Render's free-Postgres expiry and Supabase's
   pause are the kind of term that changes; if this is reopened they get checked
   again rather than quoted from here.
+
+## Amendment, 2026-12-06: which post brought them
+
+Decision 5 kept no referrer, so the visits table could say how many people
+came and how many came back, but not from where. The launch is planned as a
+few posts in different places -- a Codeforces blog, Reddit, Chinese forums --
+and the author wants to know which of them brought people, for their own
+reading only.
+
+**A visit now also keeps the tag on the link that was followed**, in a new
+column, `visits.source`. Each post links with its own tag: `/?from=cf`,
+`/?from=reddit`. A person is counted under the tag on their **first** visit,
+so somebody who came once on their own and clicked a post later is not
+credited to the post. `python db.py` prints the people, the people who
+looked a handle up, and the people who came back, for each tag, the author
+excluded as above.
+
+- **The tag is the author's word, not something read from the visitor.**
+  The referrer header, the user agent and the IP address are still never
+  read. A link is text anybody can edit, so only a short lowercase word is
+  kept (letters, digits, hyphens, at most 24 characters, lowercased first);
+  anything else -- a name, an email address, markup -- is dropped and the
+  visit counts as untagged.
+- **No CHECK constraint enforces that rule in the database.** SQLite can
+  change a CHECK only by rebuilding the table, and the rule for what a tag
+  may look like is the kind of thing that changes. web.py enforces it, and a
+  check holds web.py to it.
+- **`/privacy` says so,** naming the parameter from the code, and a check
+  fails if it stops saying so.
+- **What it cannot tell apart:** somebody who shares a tagged link with a
+  friend sends the friend under the same tag. That is still the post that
+  brought them, one step removed.
+
+### Alternatives
+
+- **Read the referrer header.** No change to the links, and it is what decision
+  5 refused: it is information about the visitor's browsing rather than a
+  word the author chose, `/privacy` would have to explain it, and browsers
+  increasingly trim or drop it anyway.
+- **A fixed list of allowed tags in the code.** Tighter, but every new place
+  to post would need a code change and a push first. A pattern lets the
+  author make up a tag on the day of the post.

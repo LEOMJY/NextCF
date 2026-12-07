@@ -173,6 +173,15 @@ VISITOR_COOKIE_DAYS = 180
 # which means it comes from outside, which means it is never trusted.
 VISITOR_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
+# Which post a visitor followed (ADR 0017, amendment of 2026-12-06). The author
+# links each post with its own tag -- /?from=cf, /?from=reddit -- and the tag
+# is written down with the visit. What a tag may look like: a short lowercase
+# word, digits and hyphens allowed. A link is text anybody can edit, so
+# anything else is dropped rather than stored: a name, an email address or a
+# sentence typed into ?from= never reaches the database.
+SOURCE_PARAMETER = "from"
+SOURCE_PATTERN = re.compile(r"^[a-z0-9-]{1,24}$")
+
 # Which pages count as a visit, by endpoint name (the view function's name).
 #
 # `progress` is deliberately absent. That page reloads itself every two
@@ -460,6 +469,17 @@ def close_db(exception):
         conn.close()
 
 
+def link_source():
+    """The ?from= tag on this request, if it is one this site keeps; else None.
+
+    Lowercased first, so "CF" and "cf" are one post. Everything that does not
+    then match SOURCE_PATTERN -- too long, a space, a symbol, another alphabet
+    -- is treated as no tag at all.
+    """
+    tag = request.args.get(SOURCE_PARAMETER, "").strip().lower()
+    return tag if SOURCE_PATTERN.match(tag) else None
+
+
 @app.after_request
 def record_visit(response):
     """Count this page view, and give a new browser an id to be known by.
@@ -506,7 +526,7 @@ def record_visit(response):
     handle = g.get("shown_handle")
 
     try:
-        db.record_visit(get_db(), visitor_id, handle, request.path)
+        db.record_visit(get_db(), visitor_id, handle, request.path, link_source())
     except sqlite3.Error as exc:
         # Logged rather than raised, and logged rather than swallowed. The
         # visitor gets their page; the failure is somewhere it can be found.
@@ -1608,6 +1628,7 @@ def privacy():
         cookie_name=VISITOR_COOKIE,
         cookie_days=VISITOR_COOKIE_DAYS,
         fresh_minutes=FRESH_FOR_SECONDS // 60,
+        source_parameter=SOURCE_PARAMETER,
     )
 
 

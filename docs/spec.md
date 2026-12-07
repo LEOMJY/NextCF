@@ -426,6 +426,9 @@ visits                                                  nextcf.db only
                             including a lookup that failed
   path           text     — which page was opened
   visited_at     text     — ISO-8601 UTC
+  source         text     — the tag on the link followed, "cf" for /?from=cf;
+                            a short lowercase word or NULL, anything else
+                            dropped (ADR 0017, amendment of 2026-12-06)
 
 rating_changes                                          dataset.db only
   handle         text     — whose rating
@@ -499,7 +502,12 @@ handle that was looked up and a random id from a first-party cookie: one says
 what they did, the other counts somebody who read the landing page and left.
 No IP address, no user agent and no referrer is stored, which is what keeps
 `/privacy` short enough that somebody will read it. "Came back" is derived,
-not stored — two visits by one identity on two different days. The rows
+not stored — two visits by one identity on two different days. *Since
+2026-12-06* a row also keeps the tag on the link that was followed, when it
+has one: the author links each post with its own (`?from=cf`,
+`?from=reddit`), so the tag on a person's first visit says which post
+brought them. It is a word the author chose, not something read from the
+browser, and the referrer header is still never read. The rows
 survive only because the file does; see §7 and
 `docs/decisions/0017-visit-records-and-a-paid-instance.md`.
 

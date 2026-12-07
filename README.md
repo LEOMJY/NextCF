@@ -25,7 +25,7 @@ you something, and chosen from a model that is measured, not guessed.
 | The model | A logistic model of a first submission being accepted, learned from 4,000 other users: the problem's own record, its topics, the user's rating, their recent practice — [ADR 0014](docs/decisions/0014-topic-model.md), [ADR 0015](docs/decisions/0015-practice-history-and-computed-rating.md) |
 | Measured | Log loss on the first attempts of 2026, which no model was fitted on: **0.5934** against a rating-only baseline's 0.6535, lower in every rating band ([spec §9](docs/spec.md)) |
 | Collected (v0.3) | A dataset of 4000 users stratified by rating: 3.9 million submissions and every rating change, refreshed monthly |
-| Counted | Visits, for the "50 people used it, 20 came back" test in spec §9 — a handle and a random cookie id, nothing else; what is kept is on [`/privacy`](https://nextcf.onrender.com/privacy) ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
+| Counted | Visits, for the "50 people used it, 20 came back" test in spec §9 — a handle, a random cookie id, and the `?from=` tag on the link followed, so each post's visitors can be told apart; nothing else. What is kept is on [`/privacy`](https://nextcf.onrender.com/privacy) ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
 | Before v1.0 | The five-second test on two or three Codeforces users who have never seen the site, written down before it is run ([`docs/five-second-test.md`](docs/five-second-test.md)), and the paid disk ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
 | Target for v1.0 | Was mid-November 2026, and missed; the new date is not set yet |
 

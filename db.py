@@ -302,6 +302,13 @@ def _migrate(conn):
             conn.execute("ROLLBACK")
             raise
 
+    # ADR 0017, amendment of 2026-12-06: which post a visitor followed. NULL
+    # for every existing row is the truth -- no link carried a tag before this.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(visits)")}
+    if "source" not in columns:
+        with conn:
+            conn.execute("ALTER TABLE visits ADD COLUMN source TEXT")
+
     # ADR 0010. ALTER TABLE ... ADD COLUMN is metadata only: SQLite records the
     # new column and its default and does not touch a single row, so this
     # returns instantly on a 680 MB file. NOT NULL is allowed here precisely
@@ -1526,7 +1533,7 @@ def recommendation_calibration(conn, exclude_handles=(), bin_width=0.1, kind=Non
 # anybody to count (ADR 0017).
 
 
-def record_visit(conn, visitor_id, handle, path):
+def record_visit(conn, visitor_id, handle, path, source=None):
     """Write one row: somebody opened this page.
 
     Commits on its own, like the job functions above and for the same reason.
@@ -1535,16 +1542,43 @@ def record_visit(conn, visitor_id, handle, path):
 
     `handle` is the handle whose page this is, or None for a page that looks
     nothing up. `visitor_id` is the random cookie value, or None if the
-    browser kept none.
+    browser kept none. `source` is the link's tag, already checked by
+    web.link_source(), or None.
     """
     with conn:
         conn.execute(
             """
-            INSERT INTO visits (visitor_id, handle, path, visited_at)
-                 VALUES (?, ?, ?, ?)
+            INSERT INTO visits (visitor_id, handle, path, visited_at, source)
+                 VALUES (?, ?, ?, ?, ?)
             """,
-            (visitor_id, handle, path, utc_now()),
+            (visitor_id, handle, path, utc_now(), source),
         )
+
+
+def _counted_rows(exclude_handles, exclude_visitors):
+    """The WHERE clause and its parameters for "the visits that count".
+
+    One place for section 9's words, "who are not the author", so the
+    totals and the breakdown by source cannot come to disagree about who the
+    author is. Returns (where, parameters).
+    """
+    handles = tuple(exclude_handles)
+    visitors = tuple(exclude_visitors)
+
+    conditions = []
+    parameters = []
+    if handles:
+        # Placeholders are generated, the values are still bound: the only
+        # thing formatted into the SQL is the number of question marks.
+        marks = ", ".join("?" for _ in handles)
+        conditions.append(f"(handle IS NULL OR handle NOT IN ({marks}))")
+        parameters.extend(handles)
+    if visitors:
+        marks = ", ".join("?" for _ in visitors)
+        conditions.append(f"(visitor_id IS NULL OR visitor_id NOT IN ({marks}))")
+        parameters.extend(visitors)
+    where = " AND ".join(conditions) if conditions else "1 = 1"
+    return where, parameters
 
 
 def visit_counts(conn, exclude_handles=(), exclude_visitors=()):
@@ -1574,22 +1608,7 @@ def visit_counts(conn, exclude_handles=(), exclude_visitors=()):
     Both lists come from the host's configuration rather than from the code,
     because who the author is is not a fact about the software.
     """
-    handles = tuple(exclude_handles)
-    visitors = tuple(exclude_visitors)
-
-    conditions = []
-    parameters = []
-    if handles:
-        # Placeholders are generated, the values are still bound: the only
-        # thing formatted into the SQL is the number of question marks.
-        marks = ", ".join("?" for _ in handles)
-        conditions.append(f"(handle IS NULL OR handle NOT IN ({marks}))")
-        parameters.extend(handles)
-    if visitors:
-        marks = ", ".join("?" for _ in visitors)
-        conditions.append(f"(visitor_id IS NULL OR visitor_id NOT IN ({marks}))")
-        parameters.extend(visitors)
-    where = " AND ".join(conditions) if conditions else "1 = 1"
+    where, parameters = _counted_rows(exclude_handles, exclude_visitors)
 
     # The CTE holds the rows that count; the placeholders appear once, inside
     # it, so the parameters are bound once however many times it is read.
@@ -1619,6 +1638,59 @@ def visit_counts(conn, exclude_handles=(), exclude_visitors=()):
         parameters,
     ).fetchone()
     return dict(row)
+
+
+def visits_by_source(conn, exclude_handles=(), exclude_visitors=()):
+    """visit_counts' people, split by the post that brought each of them.
+
+    Returns a list of dicts, the biggest group first:
+
+        source    the tag on that person's FIRST visit, or None if it had none
+        people    distinct cookie ids
+        used      those who looked a handle up
+        returned  those seen on two or more different days
+
+    By the first visit, not by any tagged visit: the question is which post
+    brought somebody here, and a person who came once on their own and later
+    clicked a post was not brought by it. A person is counted in exactly one
+    group, so the groups add up to visit_counts' people, used and returned --
+    a check holds them to that.
+
+    Cookie ids only. A handle cannot be split this way: one handle can arrive
+    from two browsers, each by a different post.
+    """
+    where, parameters = _counted_rows(exclude_handles, exclude_visitors)
+
+    # row_number() is a WINDOW FUNCTION: it numbers rows within each group
+    # (here, each visitor's rows in time order) without collapsing the group
+    # the way GROUP BY does. Row 1 of each visitor is their first visit.
+    # `id` breaks a tie between two visits written in the same second.
+    rows = conn.execute(
+        f"""
+        WITH counted AS (SELECT * FROM visits WHERE ({where}) AND visitor_id IS NOT NULL),
+        firsts AS (
+          SELECT visitor_id, source FROM (
+            SELECT visitor_id, source,
+                   row_number() OVER (PARTITION BY visitor_id ORDER BY visited_at, id) AS n
+              FROM counted)
+           WHERE n = 1),
+        people AS (
+          SELECT visitor_id,
+                 max(handle IS NOT NULL) AS used,
+                 count(DISTINCT substr(visited_at, 1, 10)) > 1 AS returned
+            FROM counted
+           GROUP BY visitor_id)
+        SELECT f.source AS source,
+               count(*) AS people,
+               sum(p.used) AS used,
+               sum(p.returned) AS returned
+          FROM people p JOIN firsts f USING (visitor_id)
+         GROUP BY f.source
+         ORDER BY people DESC, f.source IS NULL, f.source
+        """,
+        parameters,
+    ).fetchall()
+    return [dict(row) for row in rows]
 
 
 # -------------------------------------------------------------------- the sync
@@ -2062,6 +2134,15 @@ def main():
         print(f"  page views          {counts['visits']}, {counts['without_cookie']} from browsers keeping no cookie")
         if not AUTHOR_HANDLES and not AUTHOR_VISITORS:
             print("  (nobody is excluded yet: set NEXTCF_AUTHOR_HANDLES and NEXTCF_AUTHOR_VISITORS)")
+
+        # Which post brought them: the ?from= tag on each person's first visit.
+        groups = visits_by_source(conn, AUTHOR_HANDLES, AUTHOR_VISITORS)
+        if groups:
+            print("\nby the link that brought them (the tag on each person's first visit):")
+            print(f"  {'tag':<12}{'people':>7}{'used':>6}{'came back':>11}")
+            for group in groups:
+                tag = group["source"] or "(no tag)"
+                print(f"  {tag:<12}{group['people']:>7}{group['used']:>6}{group['returned']:>11}")
 
         # Section 9's second-order question, and ADR 0023's open one: on the
         # problems the site CHOSE, did its chances come true? (ADR 0024)

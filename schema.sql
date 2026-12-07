@@ -534,7 +534,20 @@ CREATE TABLE IF NOT EXISTS visits (
     -- is the only thing here that says anything at all about what was done.
     path        TEXT    NOT NULL,
 
-    visited_at  TEXT    NOT NULL
+    visited_at  TEXT    NOT NULL,
+
+    -- The tag on the link that was followed -- "cf" for /?from=cf -- or NULL
+    -- when there was none. The author puts a different tag on each post, so
+    -- the tag on a person's first visit says which post brought them (ADR
+    -- 0017, amendment of 2026-12-06). web.py keeps only a short lowercase
+    -- word and drops anything else, so whatever text somebody types into a
+    -- link cannot end up here. No CHECK for that rule on purpose: a CHECK
+    -- added to a table with rows in it can only be changed by rebuilding the
+    -- table, and the rule for a tag is the kind of thing that changes.
+    -- Last, because that is where db._migrate's ALTER TABLE puts it in an
+    -- older file: a new database and a migrated one have the same columns
+    -- in the same order.
+    source      TEXT
 ) STRICT;
 
 -- Both section 9 questions -- how many people, and which of them came back on

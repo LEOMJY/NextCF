@@ -39,6 +39,16 @@
       looked up if there was one, which page it was, the time, and a random
       identifier from a cookie this site sets.
     </p>
+    {# ADR 0017, amendment of 2026-12-06: visits.source. The tag is the
+       author's, put on the links in the author's own posts; the page names
+       the parameter from web.py so it cannot describe a different one. #}
+    <p>
+      If the link you followed here ended in a tag such as
+      <code>?{{ source_parameter }}=reddit</code>, that tag is kept with the
+      row too. Each post about this site links with its own tag, so it says
+      which post you came from &mdash; not who you are. Anything in that
+      place that is not a short word is thrown away unread.
+    </p>
     <p>
       For each handle: a record of each time it was fetched &mdash; when, and
       whether it worked &mdash; and, if anybody pressed <em>too hard</em> or
