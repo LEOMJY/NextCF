@@ -1464,11 +1464,33 @@ def the_column_is_centred_and_the_head_stands_over_it(css=None):
     assert poster and "padding-left: var(--gutter)" in poster.group(1), "the poster's head moved in too"
 
 
+def a_row_and_its_flag_light_each_other(css=None, script=None):
+    """2026-12-06: a row lit its flag by turning it white, which nobody
+    noticed, and a flag did nothing. Now either end lights both: the row is
+    tinted, the flag stays solid and stands higher, the other four step
+    back, and a press on a flag brings its row into view. The lit id has to
+    survive a redraw of the field, or the light goes out as it comes on
+    (found while building it: flagFor() reset every flag's class)."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    script = script if script is not None else Path("static/strip.js").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    assert re.search(r"\n\.strip \.flag \{[^}]*pointer-events: auto", bare), "a flag cannot be pointed at"
+    assert re.search(r"\n\.strip-flags\.has-hot \.flag:not\(\.is-hot\) \{[^}]*opacity", bare), \
+        "the other flags do not step back"
+    assert re.search(r"\n\.rec-table tbody tr\.is-hot td \{[^}]*background", bare), "the row is not lit"
+    assert 'problem.id === hotId ? " is-hot"' in script, "a redraw puts the lit flag out"
+    assert 'flagsBox.addEventListener("pointerover"' in script, "a flag does not light its row"
+    assert "scrollIntoView" in script and "prefers-reduced-motion" in script, \
+        "a press on a flag does not bring its row, or ignores reduced motion"
+
+
 print("\nthe ridge on white")
 check("the results page is the ridge on white", the_results_page_is_the_ridge_on_white)
 check("the field over the five has what it needs", the_field_over_the_five_has_what_it_needs)
 check("the five sit in one frame", the_five_sit_in_one_frame)
 check("the column is centred and the head stands over it", the_column_is_centred_and_the_head_stands_over_it)
+check("a row and its flag light each other", a_row_and_its_flag_light_each_other)
 
 print(f"\n{passed} passed, {failed} failed")
 shutil.rmtree(SCRATCH, ignore_errors=True)

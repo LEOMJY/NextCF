@@ -7218,3 +7218,26 @@ same three line up at the gutter, with no sideways scroll. /how and
 /privacy keep their text at the reading measure, so on a wide window their
 text sits in the left part of the centred column, under rules that run its
 whole width.
+
+## 2026-12-06, late — A row and its flag
+
+The results page already tied each row of the five to its flag on the field:
+a pointer on a row turned its flag white. Nobody noticed, the author
+included, and a flag did nothing when pointed at.
+
+Now either end lights both. A pointer (or the keyboard) on a row tints the
+row; its flag stays solid and stands 6 pixels higher, the other four fade
+to 30%, and the pole is drawn three pixels thick with a dot where it meets
+the problem's own place in the field. A pointer on a flag does the same
+from the other end, and a press on it brings its row into view, smoothly
+unless the system asks for reduced motion. All of it is an answer to a
+pointer, which is the one kind of motion the tool pages allow.
+
+What broke while building it: the light went out as soon as it came on.
+Lighting a flag now redraws the field (for the heavier pole), and the
+redraw sets every flag's class afresh, which wiped the "lit" class it had
+just been given. The lit problem's id is kept in a variable and the redraw
+reads it. A check holds both that and the two-way listeners.
+
+Inverting the lit flag to white, as before, was also wrong once the other
+four fade: it became the faintest of the five. It stays ink.

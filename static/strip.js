@@ -129,7 +129,7 @@
       flagsBox.appendChild(f);
       flags[problem.id] = f;
     }
-    f.className = "flag" + (problem.rank ? " rank-" + problem.rank : "") + (problem.solved ? " solved" : "");
+    f.className = "flag" + (problem.rank ? " rank-" + problem.rank : "") + (problem.solved ? " solved" : "") + (problem.id === hotId ? " is-hot" : "");
     // textContent: an id is short and ours, but nothing typed by anybody
     // else ever goes into innerHTML here.
     f.lastChild.textContent = problem.id + " " + problem.percent + "%";
@@ -223,6 +223,15 @@
       shown[at.p.id] = true;
     });
     ctx.stroke();
+    // The lit problem's pole, again and heavier, so the eye can follow it
+    // from the flag down to the problem's own dot.
+    order.forEach(function (at, k) {
+      if (at.p.id !== hotId) return;
+      var base = bases[k], y = top - (first + k * step);
+      ctx.lineWidth = 3; ctx.beginPath();
+      ctx.moveTo(base.x, base.y); ctx.lineTo(base.x, y); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(base.x, base.y, 4, 0, 6.2832); ctx.fill();
+    });
     // Flags of problems no longer among the five go.
     Object.keys(flags).forEach(function (id) {
       if (!shown[id]) { flags[id].remove(); delete flags[id]; }
@@ -259,13 +268,44 @@
     requestAnimationFrame(function () { asked = false; draw(); });
   }
 
-  // A row of the five and its flag point at each other: a pointer or the
-  // keyboard on a row lights its flag. Listened for on the island, whose
-  // rows React redraws; a row's id is "p-" and the problem's.
-  function hot(row) {
-    var id = row && row.id && row.id.indexOf("p-") === 0 ? row.id.slice(2) : null;
+  // A row of the five and its flag point at each other (2026-12-06, made
+  // visible): a pointer or the keyboard on a row lights its flag, tints the
+  // row, draws its pole heavier down to its dot, and steps the other four
+  // flags back. Listened for on the island, whose rows React redraws; a
+  // row's id is "p-" and the problem's. hotId outlives a redraw: flagFor()
+  // sets each flag's class from it, or a redraw would put the light out.
+  var hotId = null;
+  function light(id) {
+    if (id === hotId) return;
+    hotId = id;
     Object.keys(flags).forEach(function (key) { flags[key].classList.toggle("is-hot", key === id); });
+    flagsBox.classList.toggle("has-hot", !!id);
+    Array.prototype.forEach.call(document.querySelectorAll(".rec-table tbody tr"), function (tr) {
+      tr.classList.toggle("is-hot", !!id && tr.id === "p-" + id);
+    });
+    ask();
   }
+  function hot(row) {
+    light(row && row.id && row.id.indexOf("p-") === 0 ? row.id.slice(2) : null);
+  }
+  // And the other way: a pointer on a flag lights its row, and a press on
+  // it brings the row into view.
+  function flagId(target) {
+    var f = target.closest && target.closest(".flag");
+    if (!f) return null;
+    for (var key in flags) if (flags[key] === f) return key;
+    return null;
+  }
+  flagsBox.addEventListener("pointerover", function (e) { light(flagId(e.target)); });
+  flagsBox.addEventListener("pointerout", function (e) {
+    if (!e.relatedTarget || !flagsBox.contains(e.relatedTarget)) light(null);
+  });
+  flagsBox.addEventListener("click", function (e) {
+    var id = flagId(e.target), row = id && document.getElementById("p-" + id);
+    if (!row) return;
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  });
   if (island) {
     island.addEventListener("pointerover", function (e) { hot(e.target.closest("tr")); });
     island.addEventListener("pointerleave", function () { hot(null); });

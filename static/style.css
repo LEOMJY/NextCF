@@ -1632,7 +1632,46 @@ main {
 /* A solved problem's flag turns green: the one thing on the page that
    changes colour by itself, and only because something changed. */
 .strip .flag {
-  transition: background-color 320ms linear, color 320ms linear;
+  transition: background-color 320ms linear, color 320ms linear,
+              opacity 160ms linear, translate 160ms var(--ease);
+}
+
+/* A ROW AND ITS FLAG FIND EACH OTHER (2026-12-06). It used to be one way
+   and too quiet to notice: a row lit its flag by turning it white. Now a
+   pointer on either end lights both: the row is tinted, its flag stays
+   solid and stands 6 pixels higher, the other four step back, and
+   strip.js draws its pole heavier. A press on a flag brings its row into
+   view. Motion only as the answer to a pointer (spec 7.1, rule 12); the
+   field itself stays aria-hidden, and the rows are what a keyboard
+   reaches. The box over the canvas lets presses through; the flags take
+   them. */
+.strip .flag {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.strip-flags.has-hot .flag:not(.is-hot) {
+  opacity: 0.3;
+}
+
+.strip .flag.is-hot {
+  translate: 0 -6px;
+  z-index: 1;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+.strip .flag.is-hot i {
+  outline-color: var(--bg);
+}
+
+.rec-table tbody tr.is-hot td {
+  background: var(--panel);
+}
+
+.rec-table tbody td {
+  transition: background-color 120ms linear;
 }
 
 .flag.solved {
@@ -1640,9 +1679,9 @@ main {
 }
 
 .flag.solved.is-hot {
-  background: var(--bg);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--good);
+  background: var(--good);
+  color: var(--bg);
+  box-shadow: none;
 }
 
 /* The field's front edge: the rank colours, a few ratings, and the visitor. */
@@ -2445,6 +2484,7 @@ td {
   .five a,
   .you,
   .strip .flag,
+  .rec-table tbody td,
   .verdict-form button,
   .plan-mark button,
   .restore button,
