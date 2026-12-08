@@ -7335,3 +7335,30 @@ acted on.
 ### How it was checked
 
 All 546 checks, the dataset tier included, on the refitted files.
+
+## 2026-12-08 — The third forward window
+
+Run the way the first two were: the window written into ADR 0013 and
+committed (`37da061`) before the command, then scored once. The November
+files, on the 22,262 first attempts made in the four weeks after their data
+ended.
+
+The rating alone scored 0.6541 and the model 0.5906: lower in every
+stratum, by the widest margin of the three windows, and not the luck of the
+sample. It was also the best calibrated of the three, 2.3 points, still a
+few points pessimistic around 50%.
+
+On the problems the files had no difficulty for, the model was ahead of the
+rating this time (0.6276 against 0.6551), where in the second window it had
+been behind. Neither settles anything: this window's 3,758 attempts there
+are about 2.4 contests' worth, and the command says so. The fall-back idea
+stays where 2026-11-15 left it, open and unasked for.
+
+The first attempt at running it failed before it started: the wrapper that
+keeps the computer awake was given `.venv/Scripts/python.exe` with forward
+slashes as a relative path, and Windows could not find it. Nothing was
+scored, so the one look was not spent; the run that counted used the full
+path.
+
+Nothing was changed on account of the result. `/how` still shows the first
+two windows.

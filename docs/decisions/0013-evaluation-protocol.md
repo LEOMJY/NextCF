@@ -488,3 +488,59 @@ still under the ten contests' worth below which the command warns, so the
 second part can ask the fall-back question of 2026-11-15 again but may not
 settle it. As before, the answer chooses nothing: a fall-back would be a
 model change, chosen on validation and scored on a later window.
+
+### The result (run 2026-12-08, after commit `37da061`)
+
+`evaluate.py forward --shipped a1ce113 --since 2026-11-09`: 22,262 first
+attempts by 1,659 people, 2026-11-09 to 2026-12-07.
+
+| | baseline file | **shipped model** |
+|---|---|---|
+| weighted total | 0.6541 | **0.5906** (9.7% lower) |
+| 1000–1199 | 0.6503 | 0.5929 |
+| 1200–1399 | 0.6711 | 0.6080 |
+| 1400–1599 | 0.6397 | 0.5640 |
+| 1600–1799 | 0.6476 | 0.5799 |
+| 1800–1999 | 0.6439 | 0.5900 |
+| calibration gap | 5.2 points | 2.3 points |
+
+The gap between them is 0.0635. With other people sampled it would fall
+between 0.0563 and 0.0704 (95%), so it is not the luck of the sample.
+
+Split by whether the file knew the problem:
+
+| | attempts | baseline file | shipped model | gap | other people (95%) | other contests (95%) |
+|---|---|---|---|---|---|---|
+| problems the model had a difficulty for | 18,504 on 1,751 contests | 0.6546 (6.2 pt) | **0.5847** (3.2 pt) | +0.0699 | +0.0622 .. +0.0775 | +0.0633 .. +0.0764 |
+| problems released since | 3,758 on 15 contests | 0.6551 (2.3 pt) | **0.6276** (4.3 pt) | +0.0275 | +0.0169 .. +0.0391 | +0.0123 .. +0.0849 |
+
+What it says:
+
+- **Lower in every stratum, by the widest margin of the three windows**
+  (0.064, against 0.055 and 0.050).
+- **The best calibrated of the three (2.3 points), and a little pessimistic
+  around 50% again**: attempts it called 45% were accepted 50% of the time,
+  and 55% was 58%. At the top it was a few points optimistic: 85% was 82%,
+  94% was 91%. The rating alone was pessimistic through the middle by four
+  or five points.
+- **On problems the files did not know, the model was ahead of the rating
+  this time**, and the interval across contests does not hold zero. The
+  command still says those 3,758 attempts are about 2.4 contests' worth, and
+  an interval drawn from so few contests settles nothing. So the second
+  window and this one point opposite ways, and neither can be read as an
+  answer: the fall-back question stays open, and nothing here asks for it.
+  The model's calibration there was the worse of the two (4.3 points
+  against 2.3) even while its log loss was lower.
+- **A smaller window than the second**: 22,262 attempts by 1,659 people in
+  four weeks, against 49,846 by 2,582 in five. Fewer of the 4,000 practised
+  in these weeks; why is not this test's question.
+
+In plainer terms, by attempt: of an accepted attempt and one that was not,
+rating alone gave the accepted one the higher chance 62.9% of the time and
+the model 72.8% (on the problems the model knew, 62.8% and 73.6%). Of the
+9,205 attempts on those problems that rating alone put at 40% to 60%, the
+13% the model put near 23% were accepted 25% of the time, and the 18% it put
+near 78%, 83%.
+
+Nothing was changed on account of it. /how still shows the first two windows
+(`web.FORWARD`, `web.PLAIN`); this one is recorded here and in spec section 9.

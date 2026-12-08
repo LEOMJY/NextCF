@@ -1153,6 +1153,21 @@ v1.0 is done when all three hold:
    16,622 attempts rating alone put at 40% to 60%, the 11% the model put
    under 30% were accepted 27% of the time, and the 21% it put over 70%
    were accepted 82% of the time.
+
+   **The third forward window, 2026-12-08.** The files live from 11-08,
+   scored the same way on the 22,262 first attempts made in the four weeks
+   after their data ended (ADR 0013, amendment of 2026-12-08): baseline file
+   **0.6541**, shipped model **0.5906** (9.7% lower; the gap 0.0635, between
+   0.0563 and 0.0704 with other people sampled), calibration gap 5.2 and 2.3
+   points -- the widest gap and the best calibration of the three windows,
+   a little pessimistic around 50% again. On the problems the files had no
+   difficulty for (3,758 attempts on 15 contests) the model was ahead of the
+   rating this time, 0.6276 against 0.6551, but that is about 2.4 contests'
+   worth, too few to settle the question the second window raised either
+   way. Seven of those contests were held before the fit and were not yet
+   rated when its data was fetched, and the fit learns only from rated
+   problems. Nothing was changed on account of it.
+
    The baseline is a logistic curve in the rating gap, **fitted** to the data
    rather than Elo's own formula, which measured several times too steep and
    would be beaten by anything (ADR 0012). Two rules follow for the harness.
