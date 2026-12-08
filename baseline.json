@@ -1,9 +1,9 @@
 {
   "event": "first_try",
-  "intercept": 0.26373,
-  "slope": 0.120225,
-  "attempts": 1679573,
-  "log_loss": 0.638903,
+  "intercept": 0.264789,
+  "slope": 0.119208,
+  "attempts": 1719531,
+  "log_loss": 0.639133,
   "fitted_on": "dataset.db",
-  "fitted_at": "2026-11-08T10:53:01Z"
+  "fitted_at": "2026-12-07T06:33:27Z"
 }

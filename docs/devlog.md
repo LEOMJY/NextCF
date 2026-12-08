@@ -7269,3 +7269,69 @@ it is for now.
 
 The template and the React chart both set the class, and a check holds the
 two together with the rule in the stylesheet.
+
+## 2026-12-07 — The December refresh, overnight
+
+The third monthly refresh, run overnight on the author's word, with the
+refit and the checks chained after it and the computer shut down at the end.
+
+### What was done
+
+1. **`dataset.db` copied first** (`dataset-backup-2026-12-06.db`).
+2. **`collect.py refresh`**, plain: every user was last fetched on 11-08,
+   past the 25-day guard. 4,000 users from 21:05 to 01:32, about four and a
+   half hours; one read timed out and its retry succeeded. The computer was
+   kept awake the same way as in November.
+3. **`model.py fit-baseline` and `model.py fit-topic`**, then
+   **`tests/run.py --dataset`**, started by a small script that waited for
+   the refresh to end and shut the computer down when they finished. The fits
+   took half a minute and 44 minutes, the checks four. Nothing was committed
+   overnight. The refresh rewrote `static/field.json` from the new
+   problemset, as before.
+
+### What came back
+
+| | before | after |
+|---|---|---|
+| submissions | 4,103,299 | 4,183,522 |
+| problems seen | 30,957 | 31,226 |
+| rating changes | 169,418 | 171,610 |
+| first attempts the model learns from | 1,679,573 | 1,719,531 |
+| problems with a difficulty estimate | 11,097 | 11,155 |
+| the baseline's curve | +0.2637 + 0.1202 · gap | +0.2648 + 0.1192 · gap |
+
+### Is the new model the old one, a little wiser?
+
+The same comparison of the two files, with the same rule for stopping: a
+weight that changes sign, or a thousand problems moving. Same
+configuration, same 39 topics, no problem dropped, 58 new. A problem's
+difficulty moved by 0.020 on average (0.026 in November); the two files'
+difficulties correlate at 0.998. Six problems moved by more than 0.35, the
+most by 0.42. Unlike October and November these were not the newest
+contests' problems but old ones rated 2700 to 3300 -- 1519E, 722F, 1129E,
+2271G, 1783G, 526G -- each tried by only 6 to 14 people in the data, two to
+four of them new this month. Small samples move, and none of these is near
+the 800–2100 the site offers. "dfs and similar" changed sign again, +0.003
+to -0.010: zero both times, in effect. No user or attempt weight changed
+sign.
+
+One weight is worth writing down although it did not change sign: the
+column for problems whose index is not a letter sits at -22.3, now -22.7.
+In this data those are only contest 921's numbered problems, rated 3200,
+scored by points, and never accepted on a first try. The column is not
+penalised, so with no success to stop it, it slides a little further every
+refit. It changes no prediction the site makes, because those problems are
+never offered, and it is left as it is.
+
+### What the dates showed
+
+Seven of the eight recent contests the November model had no difficulty for
+(2272 to 2284) were held in the two weeks *before* its data was fetched.
+Codeforces had not yet rated their problems then, and the fit learns only
+from rated problems, so the model went a month without them. Every refresh
+will do the same to the contests of its last two weeks or so. Noted, not
+acted on.
+
+### How it was checked
+
+All 546 checks, the dataset tier included, on the refitted files.
