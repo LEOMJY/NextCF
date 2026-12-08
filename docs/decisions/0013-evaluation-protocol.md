@@ -447,3 +447,44 @@ On the second window's problems the model knew: pairs 62.9% for the rating,
 74.1% for the model; of 16,622 coin tosses, the 11% the model put under 30%
 were accepted 27% of the time, and the 21% it put over 70%, 82%. /how shows
 these (`web.PLAIN`).
+
+## Amendment — 2026-12-08: the third window, written down before it is run
+
+The December refresh brought in the four weeks the November model never saw.
+The procedure is the amendment of 2026-10-03 unchanged, read with the
+correction of 2026-11-15; only the files and the window are new, and they are
+written down here and committed before the window is scored.
+
+**What is scored.** `topic_model.json` and `baseline.json` as committed in
+`a1ce113`, the November refit, and unchanged since. They were fitted on
+1,679,573 first attempts, none made later than 2026-11-08T10:38Z, and they
+have answered every visitor since that refit was pushed. They keep answering
+until the December refit is pushed.
+
+**The command.** `evaluate.py forward --shipped a1ce113 --since 2026-11-09`.
+
+**The window.** First attempts from 2026-11-09T00:00Z to the end of the
+refreshed dataset (each user's fetch on 2026-12-07, between 02:05Z and
+06:33Z). The first whole day after the last fetch for the data the model saw
+(2026-11-08T10:52Z).
+
+**Everything else is as before:** how each attempt is predicted, the four
+things reported, and the terms. Since 2026-11-15 each part of the split also
+has two intervals, with other people sampled and with other contests sampled;
+for problems released after the fit, the second is the one read. It decides
+nothing: the December refit passed its own check, the old and new files
+compared before shipping, and ships whatever this says. It is reported
+whatever it is, beside the first two windows and `final`, not in place of
+any of them. One look.
+
+One difference to read the result by: this window is four weeks, between the
+first's two and a half and the second's five. The files have no difficulty
+for the problems of eight recent contests, numbered 2272 to 2285. One was
+held after the fit. The other seven were held in the two weeks before it, but
+Codeforces had not yet rated their problems when the November data was
+fetched, and the fit learns only from rated problems. All eight fall in the
+split's second part, against six contests in the second window. That is
+still under the ten contests' worth below which the command warns, so the
+second part can ask the fall-back question of 2026-11-15 again but may not
+settle it. As before, the answer chooses nothing: a fall-back would be a
+model change, chosen on validation and scored on a later window.
