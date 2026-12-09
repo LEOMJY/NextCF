@@ -2350,10 +2350,30 @@ td {
   }
 }
 
+/* What static/goat.js puts in the cursor's place (ADR 0032): the landing
+   page's field and a goat walking its ridge, on two canvases stacked -- the
+   field drawn once, the goat every frame. The box's height is set here (a
+   phone's is in the phone block below); the script draws to whatever size
+   it is given. */
+.climb {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  margin-top: var(--s3);
+}
+
+.climb canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 /* The progress page's explanation is a sentence to read while waiting, in
    the reading face and with room around it -- not the data face of the
    other pages' lines under their headings. */
-.progress-cursor ~ .caveat {
+.progress-cursor ~ .caveat,
+.climb ~ .caveat {
   margin: var(--s3) 0;
   font: 400 var(--text-body) / 1.5 var(--body);
 }
@@ -2380,6 +2400,11 @@ td {
 /* ------------------------------------------------------------------ narrow */
 
 @media (max-width: 640px) {
+  /* The progress page's field: shallower, so the words stay on screen. */
+  .climb {
+    height: 160px;
+  }
+
   /* The frame round the five: a phone has the least width, so its inside
      steps down to 16. */
   .recs {

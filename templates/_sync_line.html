@@ -26,7 +26,7 @@
        same claim as this is where you act (ADR 0006). #}
     <span class="syncing-dot" aria-hidden="true"></span>
     Re-syncing{% if syncing.position > 1 %}, {{ syncing.position - 1 }} sync{{ 's' if syncing.position > 2 }} ahead of yours{% endif %} &mdash;
-    about <span class="syncing-seconds">{{ syncing.seconds }}</span> seconds.
+    about <span class="syncing-seconds">{{ syncing.seconds }}</span> <span class="syncing-unit">second{{ 's' if syncing.seconds != 1 }}</span>.
     The numbers below are from the sync above.
   {% endif %}
 </span>

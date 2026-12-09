@@ -24,13 +24,23 @@
      never reloads: found 2026-09-28, a visitor waiting on this page for
      ever. #}
   <meta http-equiv="refresh" content="{{ refresh }}; url={{ url_for('progress', job_id=job.id) }}">
+
+  {# The field and its goat (static/goat.js, ADR 0032). Deferred: the page is
+     drawn first, with its blinking square, and the script swaps the square
+     for the field only once the field's data has arrived. No curve or no
+     field file means no `goat`, and no script is sent at all. #}
+  {% if goat %}
+    <script defer src="{{ url_for('static', filename='goat.js') }}"></script>
+  {% endif %}
 {% endblock %}
 
 {% block content %}
   {# A quiet surface, but the one moment of peak attention on the site
      (spec section 7.1). The display-size element that used to hold a count
      now holds only the blinking cursor from style.css: still working, and
-     nothing else claimed. #}
+     nothing else claimed. With scripting on, static/goat.js replaces it with
+     the landing page's field and a goat walking its ridge -- the same claim,
+     still working, and still no measure of how far (ADR 0032). #}
   <div class="tool">
     <h1>Reading {{ job.target }}&rsquo;s submissions</h1>
 
@@ -44,12 +54,12 @@
     {% if position > 1 %}
       <p class="meta">
         {{ position - 1 }} sync{{ 's' if position > 2 }} ahead of yours &mdash;
-        about <span id="countdown" data-seconds="{{ seconds }}">{{ seconds }}</span> seconds.
+        about <span id="countdown" data-seconds="{{ seconds }}">{{ seconds }}</span> <span id="countdown-unit">second{{ 's' if seconds != 1 }}</span>.
       </p>
     {% else %}
       <p class="meta">
         Fetching from Codeforces &mdash;
-        about <span id="countdown" data-seconds="{{ seconds }}">{{ seconds }}</span> seconds.
+        about <span id="countdown" data-seconds="{{ seconds }}">{{ seconds }}</span> <span id="countdown-unit">second{{ 's' if seconds != 1 }}</span>.
       </p>
     {% endif %}
 
@@ -82,6 +92,7 @@
     // reload instead of each second.
     (function () {
       var span = document.getElementById("countdown");
+      var unit = document.getElementById("countdown-unit");
       if (!span) return;
       var left = parseInt(span.dataset.seconds, 10);
       if (isNaN(left)) return;
@@ -92,7 +103,15 @@
         // frozen at "0 seconds" says something false, where "a few" stays
         // true however long it takes.
         span.textContent = left > 0 ? left : "a few";
+        // "about 1 second", never "about 1 seconds".
+        if (unit) unit.textContent = left === 1 ? "second" : "seconds";
       }, 1000);
     })();
   </script>
+
+  {# What goat.js reads, as data rather than as script: a block of this type
+     is not run by the browser, only kept (web.goat_data). #}
+  {% if goat %}
+    <script type="application/json" id="goat-data">{{ goat|tojson }}</script>
+  {% endif %}
 {% endblock %}

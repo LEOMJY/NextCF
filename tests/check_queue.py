@@ -233,6 +233,83 @@ def the_page_polls_less_often_further_back():
     assert f'content="{web.MAX_REFRESH_SECONDS}; url=' in back, "the back of the queue is polling too often"
 
 
+def one_second_is_not_plural():
+    """The countdown's unit agrees with its number: "about 1 seconds" was on
+    the page when a sync had one second left (found 2026-12-06). The page
+    and the results page's re-sync line both say it, and both count down."""
+    with web.app.test_request_context():
+        job = {"id": 7, "target": "a", "started_at": "2026-12-08T00:00:00Z"}
+        one = web.render_template("progress.html", job=job, position=1, seconds=1, refresh=2, goat=None)
+        four = web.render_template("progress.html", job=job, position=1, seconds=4, refresh=2, goat=None)
+        line = web.render_template("_sync_line.html", state="running", here="/results/a",
+                                   syncing={"position": 1, "seconds": 1, "poll_in": 2})
+    assert re.search(r">1</span> <span id=\"countdown-unit\">second</span>", one), one[-1500:]
+    assert re.search(r">4</span> <span id=\"countdown-unit\">seconds</span>", four), four[-1500:]
+    assert '<span class="syncing-unit">second</span>' in line, line
+    # And each script changes the unit as it counts, not only the number.
+    assert 'left === 1 ? "second" : "seconds"' in one, "the countdown would say 1 seconds again"
+    results = (ROOT / "templates" / "results.html").read_text(encoding="utf-8")
+    assert 'left === 1 ? "second" : "seconds"' in results, "the re-sync line would say 1 seconds again"
+
+
+def the_progress_page_sends_the_field_and_its_goat():
+    """With a fitted curve and a field file, the page carries what goat.js
+    draws from (ADR 0032): the landing page's sample rating and the default
+    aim -- not anything about the visitor, whose rating the sync has not
+    fetched yet. The blinking square is still in the HTML: it is what a
+    browser without script shows, and what the script replaces."""
+    clear_jobs()
+    (job_id,) = queue("a")
+    html = client.get(f"/progress/{job_id}").get_data(as_text=True)
+    assert "/static/goat.js" in html, "no goat script on the page"
+    blob = re.search(r'<script type="application/json" id="goat-data">(.*?)</script>', html, re.S)
+    assert blob, "no data for the script"
+    data = json.loads(blob.group(1))
+    assert data["rating"] == web.SAMPLE_RATING, data["rating"]
+    assert data["aim"] == web.model.DEFAULT_TARGET, data["aim"]
+    assert data["band"] == web.model.BAND, data["band"]
+    assert data["curve"]["scale"] == 100 and isinstance(data["curve"]["scale"], int), data["curve"]
+    assert [r["key"] for r in data["ranks"]] == [r["key"] for r in web.rank_spans()], data["ranks"]
+    assert data["field"] == "/static/field.json", data["field"]
+    assert 'class="progress-cursor"' in html, "the page without script has nothing that says still working"
+
+
+def no_curve_means_no_goat():
+    """No field file (or no curve): no script, no data, and the square stays."""
+    clear_jobs()
+    (job_id,) = queue("a")
+    real = web.field_count
+    web.field_count = lambda: None
+    try:
+        html = client.get(f"/progress/{job_id}").get_data(as_text=True)
+    finally:
+        web.field_count = real
+    assert "goat.js" not in html and "goat-data" not in html, "a script was sent with nothing to draw"
+    assert 'class="progress-cursor"' in html, "the square went too"
+
+
+def the_goat_is_drawn_from_rows_of_one_width():
+    """goat.js draws the goat from rows of characters, all WIDE wide, and a
+    lowered head as tall as a raised one (the feet stay on the same point).
+    The script refuses to draw a crooked sprite; this finds one before a
+    visitor's browser does."""
+    source = (ROOT / "static" / "goat.js").read_text(encoding="utf-8")
+    wide = int(re.search(r"var WIDE = (\d+);", source).group(1))
+
+    def rows(name):
+        block = re.search(r"var " + name + r" = (\[.*?\]);", source, re.S).group(1)
+        return re.findall(r'"([^"]*)"', block)
+
+    walk, nibble, legs, nibble_legs = rows("WALK"), rows("NIBBLE"), rows("LEGS"), rows("NIBBLE_LEGS")
+    for name, group in (("WALK", walk), ("NIBBLE", nibble), ("LEGS", legs), ("NIBBLE_LEGS", nibble_legs)):
+        for row in group:
+            assert len(row) == wide, f"{name} row {row!r} is {len(row)} wide, not {wide}"
+            assert set(row) <= set(".owks"), f"{name} row {row!r} uses a colour the script does not draw"
+    assert len(walk) == len(nibble), (len(walk), len(nibble))
+    assert len(legs) == 2 * len(nibble_legs), "the two walking steps are not each as tall as the standing legs"
+    assert any("s" in row for row in walk), "the walking goat has no scarf to carry the rank colour"
+
+
 def the_estimate_follows_the_rate_limit():
     """The page's arithmetic is derived from the limit, not typed into it."""
     assert web.SECONDS_PER_SYNC == 2 * api_client.SECONDS_BETWEEN_REQUESTS, web.SECONDS_PER_SYNC
@@ -735,6 +812,10 @@ check("the job at the front is fetching, not queued", the_job_at_the_front_is_to
 check("the estimate is readable without JavaScript", the_estimate_is_readable_without_javascript)
 check("the page polls less often further back", the_page_polls_less_often_further_back)
 check("the estimate follows the rate limit", the_estimate_follows_the_rate_limit)
+check("one second is not plural", one_second_is_not_plural)
+check("the field and its goat are sent, with the sample's rating", the_progress_page_sends_the_field_and_its_goat)
+check("no curve, no goat: the square stays", no_curve_means_no_goat)
+check("the goat is drawn from rows of one width", the_goat_is_drawn_from_rows_of_one_width)
 
 print("\nwhat a returning visitor sees")
 check("stale results at once, re-synced behind", stale_results_are_shown_at_once_and_resynced_behind)

@@ -7362,3 +7362,59 @@ path.
 
 Nothing was changed on account of the result. `/how` still shows the first
 two windows.
+
+## 2026-12-08, evening — A goat on the progress page
+
+The fifth step of the redesign. The progress page's only moving thing was
+a blinking square, and it was the part of the waiting that read as boring.
+
+The first try, the evening before, was a pixel figure climbing a zigzag
+rating line through bands of the rank colours and falling back at the top.
+It was rejected in full: the idea, the background, the figure and the
+rhythm. A line on a progress page looks like a chart that means something,
+and falling back looks like failing. The direction chosen instead was the
+landing page's own field, with something walking its ridge.
+
+Three rounds on one-off pages before anything went into the site:
+
+1. **A goat walks the ridge** in from the left, up the front slope and
+   back along the crest, then fades and starts again from the left. The
+   look was liked; the loop was not: "not smooth, too harsh".
+2. **The loop without a seam.** Four separate causes. The fade and the
+   jump back to the start were one; the walk now goes there and back and
+   the goat turns round at the ends. Starting and stopping dead were
+   another; each move now ramps its speed up and down over 0.45 s. The legs
+   stepped on a clock, so a slowing goat slid; they now step with distance
+   walked. And every pixel of the sprite was rounded on its own, so the
+   shape flickered a pixel wider and narrower as it moved; now the corner
+   is rounded once and every cell is a whole number of screen pixels from
+   it. Checked frame by frame over a whole loop: no step bigger than a few
+   pixels.
+3. **A goat that reads as a goat.** "Could be deer, dog." The first sprite
+   had no feature only a goat has. The second has horns curving back
+   (deer antlers branch, dogs have none), a beard, an ear out sideways and
+   a shorter body. Grazing, the same head moves down and forward, so it is
+   still recognisable with its head lowered.
+
+Built into the site with the decisions in ADR 0032. The ridge is the
+landing page's sample rating, because the page does not know the
+visitor's yet. The walk survives the page's own reloads through a start
+time in session storage. A phone draws fewer dots, as the results page's
+field does. No script, no field or a field that fails to load all leave
+the square as it was.
+
+One thing it broke on the way: the checks read the stylesheet's first
+phone block to test the table's padding, and the goat's own phone rule,
+put in a block of its own further up, became the first. It went into the
+existing phone block instead, where everything else for phones is.
+
+Also fixed: "about 1 seconds". Both the progress page and the results
+page's re-sync line now say "1 second", and both counting scripts change
+the word as they count.
+
+### How it was checked
+
+All 546 checks, four of them new: the page sends the sample's rating and
+the aim, no field file means no script and the square stays, the sprite's
+rows are all one width, and one second is singular. Looked at in a
+browser at 1020 and 375 pixels wide, with no sideways scroll.

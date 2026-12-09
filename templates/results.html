@@ -839,6 +839,8 @@
             // waits two seconds, then four, and "0 seconds" for half a minute
             // is false where "a few" stays true.
             seconds.textContent = left > 0 ? left : "a few";
+            var unit = line.querySelector(".syncing-unit");
+            if (unit) unit.textContent = left === 1 ? "second" : "seconds";
           }, 1000);
         }
 

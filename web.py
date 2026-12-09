@@ -1548,7 +1548,39 @@ def progress(job_id):
         position=view["position"],
         seconds=view["seconds"],
         refresh=view["poll_in"],
+        goat=goat_data(),
     )
+
+
+def goat_data():
+    """What static/goat.js needs to draw the field on the progress page, with
+    a goat walking its ridge while the visitor waits (ADR 0032).
+
+    The ridge is the landing page's sample (SAMPLE_RATING, aimed at
+    model.DEFAULT_TARGET), not the visitor's: this page does not know their
+    rating yet -- finding it out is what the sync is for. The curve, the band
+    and the ranks come from where web.landing reads them, so the field here
+    is the one the visitor has just left.
+
+    None -- and no script, and the blinking square stays -- when there is no
+    fitted curve or no field file to draw from. The page says everything it
+    has to without it.
+    """
+    try:
+        baseline = model.current_baseline()
+    except (OSError, ValueError):
+        return None
+    if not baseline or not field_count():
+        return None
+    return {
+        "ranks": rank_spans(),
+        # int(): SCALE is 100.0, a whole number of rating points (strip_data).
+        "curve": {"intercept": baseline["intercept"], "slope": baseline["slope"], "scale": int(model.SCALE)},
+        "aim": model.DEFAULT_TARGET,
+        "band": model.BAND,
+        "rating": SAMPLE_RATING,
+        "field": url_for("static", filename="field.json"),
+    }
 
 
 @app.route("/how")

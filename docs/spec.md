@@ -930,6 +930,14 @@ transitions, custom cursors, animated counters. Not because they are amateur,
 but because those pages are read under time pressure by someone who wants to
 leave, and motion there costs attention without returning any.
 
+*Amended 2026-12-08 (ADR 0032).* One exception, on the progress page only:
+with scripting on, the blinking square is replaced by the landing page's
+field and a pixel goat walking its ridge, in a loop. It is allowed because
+that page's only message is "still working" and the visitor has nothing
+else to read there. It never says how far the fetch has got. It continues
+across the page's own reloads, and it stands still for a visitor whose
+system asks for less motion. The results page gets nothing of the kind.
+
 **The landing page is not covered by this.** Motion is allowed there if it
 carries the visual idea rather than decorating it. The limit on the landing page
 is the budget below, not a rule about technique.
