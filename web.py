@@ -1720,6 +1720,15 @@ def verdict_words(verdict):
     return verdict.replace("_", " ").capitalize()
 
 
+# Verdicts that say nothing about whether the solution was right, because it
+# was never run as one: it did not compile, Codeforces skipped it, or it is
+# still waiting (no verdict yet, or TESTING while the tests run). On the
+# submissions table they are a third group -- a hollow mark and a grey word
+# -- rather than the red of a wrong answer. Codeforces adds no penalty for a
+# compilation error either.
+UNJUDGED = {None, "TESTING", "COMPILATION_ERROR", "SKIPPED"}
+
+
 def display_row(row):
     """Turn one database row into just the fields the table shows.
 
@@ -1750,6 +1759,10 @@ def display_row(row):
         # assumption is worth being able to find in one place when v0.6 has to
         # revisit it.
         "ok": row["verdict"] == "OK",
+        "judged": row["verdict"] not in UNJUDGED,
+        # The rank whose colour the rating's square is drawn in, or None for
+        # an unrated problem (no square, an empty slot).
+        "rank": rarity(row["rating"])[0] if row["rating"] is not None else None,
         "name": row["name"],
         "url": url,
     }

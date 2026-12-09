@@ -717,7 +717,7 @@
       {# The wrapper is what scrolls on a narrow screen, so a wide table never
          pushes the whole page sideways. #}
       <div class="table-wrap">
-        <table>
+        <table class="subs">
           <thead>
             <tr>
               <th>Rating</th>
@@ -733,12 +733,16 @@
                    falsy and would print as a dash too. No Codeforces problem is
                    rated 0 today, but a truth test that happens to work is a bug
                    waiting for the day the data changes. #}
-                <td class="rating">{% if row.rating is not none %}{{ row.rating }}{% else %}&mdash;{% endif %}</td>
+                {# The square before the number is the rating's rank colour,
+                   the same mark as the five's. An unrated problem keeps the
+                   slot empty, so every number still starts at one x. #}
+                <td class="rating"><span class="rated"><span class="sw {% if row.rank %}rank-{{ row.rank }}{% else %}none{% endif %}" aria-hidden="true"></span>{% if row.rating is not none %}{{ row.rating }}{% else %}&mdash;{% endif %}</span></td>
 
-                {# row.ok is decided in display_row, not here. What counts as a
-                   solve is program logic; which class carries the accent colour
-                   is presentation. #}
-                <td class="verdict {% if row.ok %}verdict-ok{% endif %}">{{ row.verdict }}</td>
+                {# row.ok and row.judged are decided in display_row, not here.
+                   What counts as a solve, and what was never judged, is
+                   program logic; which class carries which mark is
+                   presentation. #}
+                <td class="verdict {% if row.ok %}verdict-ok{% elif not row.judged %}verdict-void{% endif %}">{{ row.verdict }}</td>
 
                 <td>
                   {% if row.url %}

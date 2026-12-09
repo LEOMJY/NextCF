@@ -7418,3 +7418,51 @@ All 546 checks, four of them new: the page sends the sample's rating and
 the aim, no field file means no script and the square stays, the sprite's
 rows are all one width, and one second is singular. Looked at in a
 browser at 1020 and 375 pixels wide, with no sideways scroll.
+
+## 2026-12-08, night — Rank squares on the submissions table
+
+The last round of the results-page redesign: each rating in the
+submissions table gets its rank's square before it, the same mark the
+five already have. The number stays grey; the colour is only on the mark.
+An unrated problem keeps an empty slot so the numbers still start at one
+x.
+
+Seen in a one-off page first, and it showed a clash: the verdict column
+already had squares, green for accepted and red for everything else, and
+Pupil's green (#008000) is almost the same as accepted's (#0a7a32). Two
+columns of green squares side by side, one meaning "this hard" and one
+meaning "solved". Four ways were tried on the same page:
+
+- A: keep the verdict's square. The clash stays.
+- B: make the verdict's mark a round dot, so a square always means a
+  rating and a dot always means a verdict.
+- C: no colour in the verdict, a tick or a cross in ink.
+- D: no mark at all, "Accepted" in bold ink and everything else grey.
+
+That raised a second question: every verdict that is not accepted was the
+same red, including ones where the code was never judged as a solution.
+A compilation error never ran a test (Codeforces does not even penalise
+it), a skipped submission was not judged, and one still waiting has no
+answer yet. Calling those red says "your solution was wrong", which is
+not what happened. Counted in the local database's 59,000 submissions:
+compilation errors are 1.6%, skipped 0.5%.
+
+Chose B with a third group: green dot for accepted, red dot for a wrong
+solution (wrong answer, time limit, runtime error, memory limit, partial,
+hacked ...), and a hollow dot with a grey word for the never-judged ones.
+The list of never-judged verdicts is one set in `web.py`, `UNJUDGED`,
+next to the function that words them, and it includes `TESTING`, which
+Codeforces sends while the tests are running. Not a colour per verdict:
+a dozen colours would collide with the seven rank colours, and the words
+already say which error it was.
+
+The dot's ink edge is a shadow, not an outline: an outline follows a
+rounded corner only in newer browsers.
+
+### How it was checked
+
+All 548 checks, two of them new: four never-judged verdicts (compilation
+error, skipped, no verdict, testing) are hollow while a wrong answer and
+an accepted keep theirs, and a 1500 is drawn with Specialist's square
+while an unrated problem keeps the empty slot. Looked at in a browser at
+1020 and 375 pixels wide, with no sideways scroll.

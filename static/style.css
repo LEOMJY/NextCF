@@ -2238,8 +2238,37 @@ td {
   margin-top: var(--s1);
 }
 
-/* A verdict is a word in ink with a mark before it: green for accepted,
-   red for the rest. Colour as a mark with an ink edge, never as text. */
+/* THE SUBMISSIONS TABLE (2026-12-08). A rating has its rank's square before
+   it, the same mark as the five's; so that a square always means a rating,
+   a verdict's mark is a round dot. Pupil's green and accepted's green are
+   nearly one colour, and two columns of green squares side by side could
+   not be told apart. */
+.subs .rated {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.subs .sw {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--rank);
+  outline: 1px solid var(--ink);
+}
+
+/* An unrated problem: the slot stays, empty, so the numbers line up. */
+.subs .sw.none {
+  background: none;
+  outline: 0;
+}
+
+/* A verdict is a word in ink with a dot before it: green for accepted, red
+   for a wrong solution, hollow with a grey word for one that was never
+   judged as a solution (web.UNJUDGED: did not compile, skipped, waiting).
+   Colour as a mark with an ink edge, never as text. The edge is a shadow,
+   not an outline, because an outline follows a rounded corner only in
+   newer browsers. */
 .verdict {
   white-space: nowrap;
   color: var(--ink);
@@ -2251,12 +2280,21 @@ td {
   width: 9px;
   height: 9px;
   margin-right: 7px;
+  border-radius: 50%;
   background: var(--warn);
-  outline: 1px solid var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .verdict-ok::before {
   background: var(--good);
+}
+
+.verdict-void {
+  color: var(--muted);
+}
+
+.verdict-void::before {
+  background: none;
 }
 
 /* ------------------------------------------------------ reading pages: /how

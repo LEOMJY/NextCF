@@ -547,6 +547,36 @@ def a_verdict_is_words():
     assert html.count("verdict-ok") == 1, "the accepted verdict lost its class, or another gained it"
 
 
+def a_verdict_that_was_never_judged_is_its_own_group():
+    # Red says "the solution was wrong". Code that did not compile, was
+    # skipped, or is still waiting was never judged as a solution, so it gets
+    # the hollow mark (web.UNJUDGED) -- and a wrong answer keeps the red one.
+    synced("unjudged", [api_sub(9201, name="Typo", verdict="COMPILATION_ERROR", contest_id=9201),
+                        api_sub(9202, name="Passed over", verdict="SKIPPED", contest_id=9202),
+                        api_sub(9203, name="Queued", verdict=None, contest_id=9203),
+                        api_sub(9204, name="Running", verdict="TESTING", contest_id=9204),
+                        api_sub(9205, name="Off by one", verdict="WRONG_ANSWER", contest_id=9205),
+                        api_sub(9206, name="Done", contest_id=9206)])
+    _, html = get("/results/unjudged")
+    assert html.count('class="verdict verdict-void"') == 4, "the four never-judged verdicts are not all hollow"
+    assert '<td class="verdict ">Wrong answer</td>' in html, "a wrong answer lost its red mark"
+    assert '<td class="verdict verdict-ok">Accepted</td>' in html, "the accepted verdict lost its class"
+
+
+def a_rating_has_its_rank_square():
+    # Same mark as the five's: the square's colour is the rating's rank, and
+    # an unrated problem keeps an empty slot so the numbers still line up.
+    rated = api_sub(9301, name="Rated", contest_id=9301)
+    rated["problem"]["rating"] = 1500
+    unrated = api_sub(9302, name="Unrated", contest_id=9302)
+    del unrated["problem"]["rating"]
+    synced("squares", [rated, unrated])
+    _, html = get("/results/squares")
+    table = html[html.index('<table class="subs">'):]
+    assert '<span class="sw rank-spec" aria-hidden="true"></span>1500' in table, "1500 is not drawn with Specialist's square"
+    assert '<span class="sw none" aria-hidden="true"></span>&mdash;' in table, "an unrated problem lost its empty slot"
+
+
 def the_fold_under_the_topics_says_only_what_is_true():
     """With nothing solved it asked "why Solved adds up to more than 0", and
     with one solve under one tag it said the column adds to more than 1."""
@@ -605,6 +635,8 @@ print("\nthe unusual states")
 check("junk in the box is answered at the box", junk_in_the_box_is_answered_at_the_box)
 check("one is singular, and thousands have a comma", one_is_singular_and_thousands_have_a_comma)
 check("a verdict is words", a_verdict_is_words)
+check("a verdict that was never judged is its own group", a_verdict_that_was_never_judged_is_its_own_group)
+check("a rating has its rank square", a_rating_has_its_rank_square)
 check("the fold under the topics says only what is true", the_fold_under_the_topics_says_only_what_is_true)
 check("a history with nothing in it says so", a_history_with_nothing_in_it_says_so)
 check("a trailing slash is the same address", a_trailing_slash_is_the_same_address)

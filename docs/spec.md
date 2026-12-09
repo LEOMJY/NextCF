@@ -882,7 +882,11 @@ window empty on one side. Each topic's bar is drawn in the rank colour of
 that topic's average solved rating, a light tint with the rank colour as an
 edge where it ends: the colour says how hard the problems solved there were,
 the length still says how many. Not a red-to-green scale of strength: the
-site has measured no topic weakness worth showing (ADR 0014).
+site has measured no topic weakness worth showing (ADR 0014). *2026-12-08:* in the submissions table each rating has its rank's
+square before it, the five's mark. So that a square always means a rating,
+a verdict's mark became a round dot: green for accepted, red for a wrong
+solution, and hollow with a grey word for a submission never judged as a
+solution (did not compile, skipped, still waiting).
 
 Because every value is a token in one file, changing type, colour and
 spacing later is a one-file change. Layout can change too, at any point. It
