@@ -2449,6 +2449,39 @@ td {
     padding: 0 var(--s2) var(--s2);
   }
 
+  /* RULE 13 ON A PHONE (spec 7.1): the five's first row starts in the top
+     half of a 375 x 812 screen. With the field above it, it started at 712
+     pixels, because the field alone is 313 tall. So on a phone the field
+     comes after the five, as a picture of the table above it, and the order
+     of everything else stays. The island's wrapper steps out of the layout
+     (display: contents) so that its two sections, the five and the topics,
+     can be put in order with the field between them; the field is hidden
+     from a screen reader, so reading order is not changed. In a column of
+     flex items margins no longer collapse into each other; the one place
+     that showed is under the topics, whose last line's 32 pixels used to
+     fold into the next heading's 64, and now would add to them. */
+  .tool:has(> .strip) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tool:has(> .strip) > #topic-island {
+    display: contents;
+  }
+
+  .tool > .strip {
+    order: 1;
+  }
+
+  .tool:has(> .strip) > #topic-island > .recs ~ *,
+  .tool:has(> .strip) > #topic-island ~ * {
+    order: 2;
+  }
+
+  .tool:has(> .strip) .topics > :last-child {
+    margin-bottom: 0;
+  }
+
   .recs > h2 {
     margin: 0 calc(-1 * var(--s2)) var(--s2);
     padding: 8px var(--s2) 6px;

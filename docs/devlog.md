@@ -7466,3 +7466,38 @@ error, skipped, no verdict, testing) are hollow while a wrong answer and
 an accepted keep theirs, and a 1500 is drawn with Specialist's square
 while an unrated problem keeps the empty slot. Looked at in a browser at
 1020 and 375 pixels wide, with no sideways scroll.
+
+## 2026-12-08, night — Rule 13 on a phone: the field after the five
+
+Found on 12-06 and left for its own change: on a 375 × 812 phone the first
+of the five started at 712 pixels (737 with the re-sync line), and rule 13
+says the top half, 406. The field over the five is 313 pixels tall on its
+own, so nothing short of moving it could pass: even with everything else
+above the five removed, the field would still push the first row past the
+line.
+
+On a phone the field now comes after the five, before the topics. It reads
+as a picture of the table above it, which is what it is. On anything wider
+than 640 pixels nothing changed.
+
+How: the field is outside the React island and the five are inside it, so
+they cannot be reordered in the template without moving the island's
+edges. On a phone the page's column becomes a flex column, the island's
+wrapper steps out of the layout with `display: contents`, and `order` puts
+the field between the island's two sections. The field is hidden from
+screen readers already, so the reading order is the same as before. A
+browser without `:has()` keeps the old order.
+
+One thing it changed by accident: in a flex column margins stop collapsing
+into each other, and the topics' last line (32 pixels below it) now added
+to the next heading's 64 instead of folding into it. Every section's top
+was measured before and after; that was the only gap that moved, and it
+is put back.
+
+### How it was checked
+
+Measured at 375 × 812: the first row starts at 360 pixels, with the re-sync
+line showing; every heading below the five is where it was; no sideways
+scroll. At 1020 pixels the page is unchanged. All 549 checks; the new one
+reads the phone rules out of the stylesheet, and fails on the stylesheet
+from before the change.

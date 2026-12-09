@@ -886,7 +886,10 @@ site has measured no topic weakness worth showing (ADR 0014). *2026-12-08:* in t
 square before it, the five's mark. So that a square always means a rating,
 a verdict's mark became a round dot: green for accepted, red for a wrong
 solution, and hollow with a grey word for a submission never judged as a
-solution (did not compile, skipped, still waiting).
+solution (did not compile, skipped, still waiting). The same night,
+rule 13 was found failing on a phone (the first of the five at 712 pixels,
+the field above it 313 tall) and fixed: on a screen up to 640 pixels wide
+the field comes after the five.
 
 Because every value is a token in one file, changing type, colour and
 spacing later is a one-file change. Layout can change too, at any point. It

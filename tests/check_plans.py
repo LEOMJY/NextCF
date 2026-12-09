@@ -968,6 +968,26 @@ def the_five_come_first():
     assert "Chosen for you" not in text, "the old sentence above the table is back"
 
 
+def on_a_phone_the_field_comes_after_the_five(css=None):
+    """Spec 7.1, rule 13: on a 375 x 812 phone the first of the five starts
+    in the top half. With the field above it, it started at 712 pixels
+    (measured 2026-12-06); the field alone is 313 tall. On a phone the field
+    now comes after the five (360 pixels with the re-sync line showing,
+    measured 2026-12-08). A browser test is what measures it; this keeps the
+    rules that do it from being lost."""
+    import re
+    css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
+    bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    narrow = bare.split("@media (max-width: 640px)", 1)[1].split("{", 1)[1].split("\n}\n", 1)[0]
+    rules = {" ".join(m.group(1).split()): m.group(2) for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", narrow)}
+    assert "display: flex" in rules.get(".tool:has(> .strip)", ""), "on a phone the page is not a column that can be put in order"
+    assert "display: contents" in rules.get(".tool:has(> .strip) > #topic-island", ""), \
+        "the island's wrapper keeps the five and the topics together, so the field cannot go between them"
+    assert "order: 1" in rules.get(".tool > .strip", ""), "on a phone the field is still above the five"
+    later = [sel for sel, body in rules.items() if "order: 2" in body]
+    assert later and ".tool:has(> .strip) > #topic-island ~ *" in later[0], "what follows the five is not kept after the field"
+
+
 def every_button_names_its_problem():
     """To a screen reader, five rows of "too hard, too easy, skip" were
     fifteen buttons that did not say which problem they were for."""
@@ -1255,6 +1275,7 @@ check("the hidden attribute beats every class", the_hidden_attribute_beats_every
 
 print("\nthe review of 2026-09-28")
 check("the five come first, and the notes after them", the_five_come_first)
+check("on a phone the field comes after the five (rule 13)", on_a_phone_the_field_comes_after_the_five)
 check("every button names its problem", every_button_names_its_problem)
 check("put back is not a second undo", put_back_is_not_a_second_undo)
 check("what is kept but not read every visit is folded", what_is_kept_but_not_read_every_visit_is_folded)
