@@ -145,6 +145,63 @@ couldn't solve it. What would you press?" /
   was changed because of them. Then the "still owed" line in spec §12 is
   updated.
 
+## Online, without a call -- added 2026-12-06, before it is run
+
+*Settled on 2026-12-28, when the page was built, still before anybody has
+taken it: how T1 works, and the two unscored questions.*
+
+The author knows nobody who uses Codeforces in person, so the people come
+from posts online -- Reddit, a Codeforces blog, chat groups -- and strangers
+online rarely join a video call. So the test is taken alone, on a page that
+does the showing and the hiding itself: `static/five/index.html`, served at
+https://nextcf.onrender.com/static/five/index.html. What changes from the
+sheet above:
+
+- **Who.** At least three Codeforces users, five if they come, and at least
+  one on a phone: the page shows a phone-width picture on a phone. It asks
+  for a rating band, and answers from somebody with no Codeforces account
+  are kept but counted apart. The request to take part says that it is a
+  two-minute test of a web page and that it is for people who use
+  Codeforces -- never what the site does.
+- **The pictures are fixed.** Parts A and C show screenshots rather than
+  the live site, so everybody sees the same thing for exactly five seconds,
+  timed by the page. Part C's results page is a sample history under the
+  placeholder handle "your_handle", not the person's own.
+- **Part B is dropped.** Nobody watches them use it. Its place is taken by
+  the launch numbers: for each link's tag, how many people came and how
+  many of them looked a handle up (ADR 0017, amendment of 2026-12-06). At
+  the end the page offers the real site under `?from=test`, unscored, so
+  those visits can be told apart from everybody else's.
+- **T1 is a press.** The page is given back as a picture, from the panel
+  with the five downwards, after the question has been read, so the seconds
+  counted are not spent reading. The question names the first problem
+  instead of pointing at it: "Say you opened the first problem on the list,
+  [its name], tried it, and couldn't solve it. What would you press?" /
+  假设你打开了列表里的第一道题 [its name]，做了但没做出来，你会按什么？
+  The first press on anything that can be pressed is the answer, recorded
+  with the seconds it took and any presses on nothing before it. Right is
+  still "too hard", within about five seconds.
+- **What led to part C is said.** In person they get to their results by
+  using the site. Here one sentence stands in for it: they typed their
+  handle, pressed the button, and this is the page they got.
+- **Two questions more, unscored:** the rating band before the first
+  picture, and at the very end whether they had seen the site, or taken the
+  test, before. Somebody who had is counted apart.
+- **The page stores nothing and loads nothing from anywhere else.** At the
+  end it shows the answers as text, which the person sends back as a reply
+  or a message. They are marked by the rules above exactly as if they had
+  been written down by hand.
+- **One week.** Answers are taken for seven days from the first post.
+  Whatever has come by then is counted by the rules above, and the devlog
+  says how many people it rested on.
+- **Until the instance is paid for**, the page itself can take a minute to
+  load after a quiet spell, like the rest of the site. The paid instance
+  comes first.
+
+The rules for counting do not change: a question passes when every person
+gets it right, and one miss is enough to change the page and ask that
+question again of somebody new.
+
 ## Answer sheet
 
 Mark each scored answer R (right), H (half) or W (wrong), next to their own

@@ -7501,3 +7501,59 @@ line showing; every heading below the five is where it was; no sideways
 scroll. At 1020 pixels the page is unchanged. All 549 checks; the new one
 reads the phone rules out of the stylesheet, and fails on the stylesheet
 from before the change.
+
+## 2026-12-28 — A page that gives the five-second test by itself
+
+The sheet from 11-16 assumed somebody sitting next to the person. Nobody
+who uses Codeforces is within reach in person, so the testers will come from
+posts online, and a stranger will press a link sooner than join a call. The
+page, `static/five/`, does what the person holding the sheet would have
+done: shows the landing page for five seconds, hides it, asks, and the same
+for a results page. It was put off on 12-06 until the redesign was finished,
+because it shows pictures, and pictures of a design about to change test
+the wrong thing.
+
+What was decided while building it:
+
+- **It keeps nothing.** The answers are text on the last screen, which the
+  person copies and sends back. A form that saved them would need a table, a
+  line on `/privacy` and storage that survives, for three to five people.
+- **It lives in `static/` and is not a page of the site.** So it sets no
+  cookie and is never counted as a visit, and after the test one folder is
+  deleted.
+- **One question at a time, no going back.** "What did the percentage next
+  to each problem mean?" gives away the answer to the question before it.
+- **None of the site's yellow.** One question asks what they remember
+  seeing; it should not be the test.
+- **Both pictures are loaded and unpacked before either can be shown.** On
+  a slow connection the five seconds would otherwise go on a blank screen,
+  and the misses would look like the page's fault. How long each picture was
+  really up, and whether the person switched away meanwhile, comes back with
+  the answers.
+- **T1 is timed from when the page appears, not from the question.** The
+  buttons in the picture are real, invisible buttons laid over it. Where
+  they go is measured in the browser when the pictures are taken and written
+  to `spots.json` beside them, so the two cannot disagree.
+
+**What broke.** The first version passed every check and a scripted run from
+start to finish, and was still wrong in three ways that showed only in the
+screenshots: the picture on a computer stood 78 pixels off centre with its
+right side against the edge, the one on a phone began 16 pixels down, and
+the last link was set one character to a line. One cause: two of its class
+names, `five` and `stage`, are also the landing page's, so the landing
+page's rules applied to it as well. Renamed, and a check now fails if the
+page and the site's stylesheet share a class name.
+
+Not live yet. It goes up with the next push, and the paid disk comes before
+the first post, as the sheet says.
+
+### How it was checked
+
+All 564 checks, the dataset tier included; eleven are new. They hold the
+page to the sheet's wording in both languages, the pictures to the sizes
+they were measured at, and the button names in them to the results page's,
+so renaming a button fails until the pictures are taken again. The whole
+test was also taken twice by script in a real browser, at 1366 × 680 in
+English and 390 × 700 in Chinese: each picture up for 5.0 seconds, the
+press on "too hard" recorded as that, nothing stored, and nothing asked of
+any other server. No real person has taken it yet.

@@ -1,0 +1,224 @@
+/* The five-second test's own rules, on top of the site's tokens
+   (static/style.css). Ink on white only, and none of the site's yellow: the
+   test asks what people remember seeing, and it must not be this page.
+
+   No class here may have a name style.css already uses: its rules would
+   apply too. The first version's .five and .stage did, and the picture sat
+   off centre (tests/check_five.py holds this now). */
+
+/* Every sentence is written in both languages; the one that is not the
+   page's is not drawn. The switch itself always shows the other one. */
+html[lang="en"] main span[lang="zh"],
+html[lang="zh"] main span[lang="en"] {
+  display: none;
+}
+
+.test {
+  padding-bottom: var(--s4);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  margin: var(--s2) 0 var(--s3);
+}
+
+.count {
+  color: var(--muted);
+  font: 400 var(--text-small) / 1 var(--mono);
+}
+
+.test form {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+
+/* Everything but the picture of the page is prose, at prose's width. */
+.test form > :not(.page) {
+  max-width: min(var(--measure), 100%);
+}
+
+.test h1 {
+  font: 800 var(--text-title) / 1 var(--display);
+}
+
+.ask {
+  font: 600 var(--text-head) / 1.25 var(--body);
+}
+
+.hint,
+.before-page {
+  color: var(--muted);
+}
+
+.broken {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.test fieldset {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.test legend {
+  padding: 0 0 var(--s1);
+}
+
+.test legend:not(.ask) {
+  font-weight: 600;
+}
+
+/* 44 pixels: what a thumb needs, and the height of the site's own phone
+   buttons. */
+.test fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.test input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* 16 pixels or more, or an iPhone zooms the page when the field is touched. */
+.test textarea {
+  width: 100%;
+  padding: var(--s2);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--text-body) / 1.45 var(--body);
+  resize: vertical;
+}
+
+#answers {
+  font-family: var(--mono);
+  font-size: var(--text-small);
+}
+
+.go,
+.quiet {
+  min-height: 44px;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.go {
+  padding: var(--s1) var(--s3);
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 var(--text-lead) / 1.2 var(--body);
+}
+
+.go:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.go:disabled {
+  border-color: var(--muted);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: progress;
+}
+
+.quiet {
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--text-body) / 1.2 var(--body);
+}
+
+/* A phone on its side would show the upright picture in a strip. */
+.upright {
+  display: none;
+  font-weight: 600;
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .upright {
+    display: block;
+  }
+}
+
+/* THE FIVE SECONDS. Over everything, and the page behind cannot scroll. */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: start center;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.showing {
+  overflow: hidden;
+}
+
+/* The window the picture is seen through. On a computer it is one screen of
+   the page, as large as fits; on a phone it is the phone's own screen, and
+   the picture runs off the bottom of it as the real page does. */
+.screen {
+  overflow: hidden;
+}
+
+.screen img,
+.page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.screen.desktop {
+  width: min(100vw, calc(100vh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+
+.screen.phone {
+  width: 100%;
+  height: 100%;
+}
+
+/* The page given back: the picture from the panel with the five downwards.
+   Its place in the picture and every spot on it come from spots.json, as
+   shares of the width, so they hold at any size. */
+.page {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-top: var(--s2);
+}
+
+/* On a phone the picture is given the page's margins as well, so it is the
+   size it was on the screen it was taken on, and so are its buttons. */
+@media (max-width: 640px) {
+  .test .page {
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
+
+/* A spot is a real button with nothing drawn: the pointer turns to a hand
+   over it and the keyboard can reach it, as on the page in the picture. */
+.spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

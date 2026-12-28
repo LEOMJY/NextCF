@@ -26,7 +26,7 @@ you something, and chosen from a model that is measured, not guessed.
 | Measured | Log loss on the first attempts of 2026, which no model was fitted on: **0.5934** against a rating-only baseline's 0.6535, lower in every rating band ([spec §9](docs/spec.md)) |
 | Collected (v0.3) | A dataset of 4000 users stratified by rating: 3.9 million submissions and every rating change, refreshed monthly |
 | Counted | Visits, for the "50 people used it, 20 came back" test in spec §9 — a handle, a random cookie id, and the `?from=` tag on the link followed, so each post's visitors can be told apart; nothing else. What is kept is on [`/privacy`](https://nextcf.onrender.com/privacy) ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
-| Before v1.0 | The five-second test on two or three Codeforces users who have never seen the site, written down before it is run ([`docs/five-second-test.md`](docs/five-second-test.md)), and the paid disk ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
+| Before v1.0 | The five-second test on two or three Codeforces users who have never seen the site, written down before it is run ([`docs/five-second-test.md`](docs/five-second-test.md)) and given by a page of its own (`static/five/`), and the paid disk ([ADR 0017](docs/decisions/0017-visit-records-and-a-paid-instance.md)) |
 | Target for v1.0 | Was mid-November 2026, and missed; the new date is not set yet |
 
 Hosted on a free instance, which sleeps when idle — the first visit after a
