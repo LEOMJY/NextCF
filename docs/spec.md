@@ -1473,6 +1473,7 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   `docs/five-second-test.md`. *12-28:* a page that gives it to people found
   online, `static/five/`, is built; nobody has taken it yet. *12-29:* it
   shows the whole results page and keeps each answer itself (ADR 0033).
+  The first post went up the same day, so answers count until 2027-01-05.
 - **Should the results page ask Codeforces by itself?** Raised 2026-10-11,
   when the author looked for a "solved" button and found none. Solved is
   read from the history (ADR 0026) and a history counts as fresh for ten

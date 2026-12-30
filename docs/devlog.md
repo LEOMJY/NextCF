@@ -7630,3 +7630,9 @@ Then the author took it on a phone, and did not understand the last question,
 "How does the site find out?" It asked a visitor to explain the inside of the
 site. It now asks what they would do on the page after solving the problem.
 What counts as right was rewritten with it, before any stranger was asked.
+
+The first post asking for testers went up on Codeforces the same evening,
+tagged `?from=cf`. By the sheet's rule answers are taken for seven days, until
+2027-01-05. Nothing is deployed in that week unless something is broken: with
+a disk attached a deploy takes the site down for a moment, and somebody could
+be half way through.
