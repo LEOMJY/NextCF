@@ -7818,8 +7818,10 @@ three of the nine accepted first time. Five lists were asked for by topic,
 the first ones. **"0 came back" could hardly have been anything else:** a return
 is another UTC day, and every run of the test so far was on 12-30 UTC.
 
-One visitor, rated above 2100, wrote to say they like the site. Asked whether
-they had tried any of the five: not yet, because they already follow another
-roadmap. One person, and above the range the site is for, but it is the first
-reason anybody has given for liking the page and not solving the problems: the
-five compete with a plan people already have, not with having none.
+One visitor wrote to say they like the site. Asked whether they had tried any
+of the five: not yet, because they already follow another roadmap, one they
+had a chatbot write for them. One person, but it is the first reason anybody
+has given for liking the page and not solving the problems: the five compete
+with a plan people already have, not with having none. What a chatbot cannot
+know is their history and how such predictions have turned out; the page does
+not say that anywhere near the five. Noted, not acted on.
