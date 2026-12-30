@@ -7771,7 +7771,7 @@ What it says and what it does not:
   52.5, 56.3, 61.9 and then 65, where it stops. The stored lists show exactly
   that: 50, 52.5, 56.3, 61.9, then nine at 65.
 - **It was clicking, not difficulty.** The first list was open for eleven
-  minutes; the next twelve went by in under three, 9 to 18 seconds each,
+  minutes; the next twelve went by in under three, 9 to 20 seconds each,
   which is about the time it takes to press six buttons and not enough to
   read one problem. The handle is rated 3160, far outside the 1000 to 1999
   the model learned from, and may not even be the visitor's own. Nothing is
