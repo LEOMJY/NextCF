@@ -7786,3 +7786,34 @@ What it says and what it does not:
   be people, link previews or crawlers, and the record cannot tell them apart.
 
 Against section 9: 19 of the 50 who have used it, 0 of the 20 who returned.
+
+## 2026-12-30, evening — Twice as many people, the same answers
+
+63 more runs of the test since the count above, 111 in all; by window size and
+time the new ones are about 50 people, which is a guess. 23 of them reached the
+end, none had seen it before, three on a phone. Marked by the same rules:
+
+| | First 20 | Next 23 | All 43 |
+|---|---|---|---|
+| L1 what the site does | 5 | 5 | 10 (23%) |
+| L2 first step: type a handle | 7 | 4 | 11 (26%) |
+| R1 what the results page shows | 1 | 2 | 3 (7%) |
+| R2 what the percentage means | 2 | 1 | 3 (7%) |
+| T1 "too hard" within five seconds | 6 | 5 | 11 (26%) |
+| T2 what to do after solving it | 3 | 9 | 12 (28%) |
+
+- **The findings hold.** Two groups who never saw each other's answers fail the
+  same questions by about the same amount. The one that moved, T2, moved
+  because more people named "Check what I solved" or went on to the next one.
+- **Three of the 23 asked for what has been built since.** "I would look for
+  something like 'mark as solved'", "I would mark it as done", "a tick or some
+  indication of a solve". That is the "solved" button and its tick.
+- 12 of the 23 remembered "tourist" (20 of 43 in all), 10 the yellow.
+- 21 of the 63 stopped after the first picture without typing a word, 38 of
+  111 over both. The test asks for typing too early; to fix before round two.
+
+The site itself, author excluded, against the morning's count: 65 people (38),
+35 looked a handle up (19), 34 handles (17), 9 recommended problems tried (4),
+three of the nine accepted first time. Five lists were asked for by topic,
+the first ones. **"0 came back" could hardly have been anything else:** a return
+is another UTC day, and every run of the test so far was on 12-30 UTC.
