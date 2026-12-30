@@ -7825,3 +7825,25 @@ has given for liking the page and not solving the problems: the five compete
 with a plan people already have, not with having none. What a chatbot cannot
 know is their history and how such predictions have turned out; the page does
 not say that anywhere near the five. Noted, not acted on.
+
+**The changed pages went live the same day, about 19:46 UTC**, instead of
+after the test ends. New visitors were still being sent to the old pages, and
+the test's own pictures are separate files that did not change, so the rest of
+round one stays comparable. Anything counted on the site from here on is about
+the new pages.
+
+**How many answers were negative.** 65 of the 111 runs typed something. Ten of
+those say something bad about the site:
+
+- Four say it confused them: "exit immediately geez this is confusing as hell
+  bye", "I understood nothing literally", "im confused", "very stimulating and
+  bright and confusing".
+- Three would not use or return to it: "I will not", "i wouldn't use it
+  probably", "I would not come back to this page" (translated).
+- Three are hostile or call it machine-made: "ai slop", "Close it", "some ai
+  generated thing".
+
+Four more complain about the test (five seconds is too short), not the site.
+Nobody was asked for an opinion, so 10 of 65 is not a rate of dislike. The
+larger number is still the quiet one: 33 of the 43 who finished could not say
+what the site does.
