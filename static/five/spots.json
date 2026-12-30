@@ -1,11 +1,12 @@
 {
- "taken": "2026-12-28",
+ "taken": "2026-12-29",
  "firstProblem": "Dr. Agos's Dark Mode",
  "desktop": {
   "width": 1366,
-  "height": 1431,
+  "height": 3427,
   "screen": 768,
   "panelTop": 546.2,
+  "panelBottom": 1400.9,
   "spots": [
    {
     "what": "problem name",
@@ -185,9 +186,10 @@
  },
  "phone": {
   "width": 390,
-  "height": 1258,
+  "height": 3669,
   "screen": 844,
   "panelTop": 176.8,
+  "panelBottom": 1265.6,
   "spots": [
    {
     "what": "problem name",

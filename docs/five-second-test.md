@@ -148,7 +148,9 @@ couldn't solve it. What would you press?" /
 ## Online, without a call -- added 2026-12-06, before it is run
 
 *Settled on 2026-12-28, when the page was built, still before anybody has
-taken it: how T1 works, and the two unscored questions.*
+taken it: how T1 works, and the two unscored questions. Changed on
+2026-12-29, again before anybody had taken it: the second picture is the whole
+page, and the answers are kept as they are given.*
 
 The author knows nobody who uses Codeforces in person, so the people come
 from posts online -- Reddit, a Codeforces blog, chat groups -- and strangers
@@ -167,6 +169,13 @@ sheet above:
   the live site, so everybody sees the same thing for exactly five seconds,
   timed by the page. Part C's results page is a sample history under the
   placeholder handle "your_handle", not the person's own.
+- **Part C's picture is the whole page, and it scrolls.** In person only its
+  top is shown. On a computer that holds one problem of the five, so R1 and
+  R2 would have tested a part of the page that nobody stops at. Still five
+  seconds, and the person is told beforehand that it scrolls. How many of the
+  five they had scrolled far enough to see is written down with the answers;
+  it is not scored, but a miss from somebody who saw one problem means
+  something different from a miss by somebody who saw all five.
 - **Part B is dropped.** Nobody watches them use it. Its place is taken by
   the launch numbers: for each link's tag, how many people came and how
   many of them looked a handle up (ADR 0017, amendment of 2026-12-06). At
@@ -187,10 +196,12 @@ sheet above:
 - **Two questions more, unscored:** the rating band before the first
   picture, and at the very end whether they had seen the site, or taken the
   test, before. Somebody who had is counted apart.
-- **The page stores nothing and loads nothing from anywhere else.** At the
-  end it shows the answers as text, which the person sends back as a reply
-  or a message. They are marked by the rules above exactly as if they had
-  been written down by hand.
+- **Each answer is kept as it is given** (ADR 0033), so somebody who stops
+  half way still says where. `python db.py five` on the server lists them.
+  They are marked by the rules above exactly as if they had been written down
+  by hand. Somebody who stopped half way counts for the questions they
+  answered. At the end the person can also copy their answers; a copy
+  carries the same test number as the kept ones, so nobody is counted twice.
 - **One week.** Answers are taken for seven days from the first post.
   Whatever has come by then is counted by the rules above, and the devlog
   says how many people it rested on.

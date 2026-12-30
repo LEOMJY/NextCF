@@ -2,9 +2,10 @@
    asked and what counts as right; this file only shows, hides, times and
    writes down.
 
-   It sends nothing and stores nothing. The answers live in `answers` until
-   the person copies them, and are gone when the page is closed. The only
-   things it asks the server for are its own pictures and spots.json. */
+   Every answer is sent to this site as it is given (ADR 0033), so somebody
+   who stops half way still says where. Nothing about it may get in the
+   person's way: an answer that does not arrive is kept and sent again with
+   the next one, and the last screen says if any never did. */
 
 const SHOWN_FOR = 5000; // milliseconds: the five seconds
 
@@ -15,10 +16,60 @@ const questions = steps.filter(step => step.dataset.key);
 const answers = {};
 let at = 0;
 let started = false; // past the first screen, so leaving loses something
+let finished = false; // on the last screen: every question is answered
 let copied = false;
 let device = null; // "phone" or "desktop", decided once, at Start
 let spots = null; // spots.json: the pictures' sizes and what is where on them
 const pictures = {}; // "landing" and "results", loaded before they are shown
+
+/* ------------------------------------------------------------- sending */
+
+/* This run's number: eight letters and digits made up here, now. It is what
+   ties one person's answers together, and it is on the last screen, so they
+   can ask for them to be deleted. It has nothing to do with the site's
+   cookie, and `credentials: "omit"` keeps the cookie from being sent. */
+const taker = Array.from(crypto.getRandomValues(new Uint8Array(8)), n => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+
+const unsent = {};
+let sending = false;
+
+function record(question, answer) {
+  answers[question] = answer;
+  unsent[question] = answer;
+  send();
+}
+
+async function send() {
+  if (sending || !Object.keys(unsent).length) return;
+  sending = true;
+  const batch = { ...unsent };
+  let arrived = false;
+  try {
+    const response = await fetch("/five/answers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      keepalive: true, // finishes even if the page is closed meanwhile
+      body: JSON.stringify({ taker, answers: batch }),
+    });
+    arrived = response.ok;
+  } catch {
+    // No connection. The batch stays in `unsent`.
+  }
+  sending = false;
+  if (arrived) for (const question of Object.keys(batch)) delete unsent[question];
+  sayWhetherItArrived();
+  // Something answered while this was on its way goes now. After a failure
+  // the next answer tries again; on the last screen there is no next answer.
+  if (arrived) send();
+  else if (finished) setTimeout(send, 5000);
+}
+
+function sayWhetherItArrived() {
+  const waiting = Object.keys(unsent).length > 0;
+  $("arrived").hidden = waiting;
+  $("waiting").hidden = !waiting;
+}
 
 /* ------------------------------------------------------------- language */
 
@@ -56,15 +107,21 @@ async function loadPictures() {
   }
 }
 
-/* Show one screen of a page for five seconds, then take it away. Writes down
-   how long it was really up, and whether the person switched to another tab
-   or app meanwhile: either makes their answers worth less, and nobody is
+/* Show a page for five seconds, then take it away. The landing page is one
+   screen. The results page is the whole page, and can be scrolled: until
+   2026-12-29 only its first screen was shown, which on a computer holds one
+   of the five problems, and nobody uses a page without scrolling it.
+
+   Writes down how long it was really up, whether the person switched to
+   another tab or app meanwhile, and how many of the five they had scrolled
+   far enough to see: each says what their answers are worth, and nobody is
    there to see it happen. */
 function showForFiveSeconds(name, whenDone) {
   const flash = $("flash");
   const size = spots[device];
   const screen = document.createElement("div");
-  screen.className = `screen ${device}`;
+  const scrolls = name === "results";
+  screen.className = `screen ${device}${scrolls ? " whole" : ""}`;
   screen.style.setProperty("--ratio", size.width / size.screen);
   screen.append(pictures[name]);
   flash.replaceChildren(screen);
@@ -78,16 +135,28 @@ function showForFiveSeconds(name, whenDone) {
   flash.style.background = name === "landing" ? "var(--brand)" : "";
   document.documentElement.classList.add("showing");
   document.activeElement?.blur(); // so a phone's keyboard is out of the way
+  flash.classList.toggle("scrolls", scrolls);
   flash.hidden = false;
+  flash.scrollTop = 0;
+  if (scrolls) flash.focus(); // so the arrow keys and the space bar scroll it
+  let lowest = 0; // the lowest point that has been on the screen, in pixels
+  const noticeScrolling = () => { lowest = Math.max(lowest, flash.scrollTop + flash.clientHeight); };
+  noticeScrolling();
+  flash.addEventListener("scroll", noticeScrolling);
   const from = performance.now();
 
   setTimeout(() => {
+    // From pixels on this screen to pixels in the picture.
+    const seenTo = lowest * (size.width / screen.clientWidth);
+    const problems = size.spots.filter(spot => spot.what === "skip" && spot.y + spot.h <= seenTo).length;
+    flash.removeEventListener("scroll", noticeScrolling);
     flash.hidden = true;
     flash.replaceChildren();
     document.documentElement.classList.remove("showing");
     document.removeEventListener("visibilitychange", noticeLeaving);
     const seconds = ((performance.now() - from) / 1000).toFixed(1);
-    answers[`${name} shown`] = `${seconds} s${lookedAway ? ", LEFT THE PAGE meanwhile" : ""}`;
+    const saw = scrolls ? `, saw ${problems} of the five` : "";
+    record(name, `${seconds} s${saw}${lookedAway ? ", LEFT THE PAGE meanwhile" : ""}`);
     whenDone();
   }, SHOWN_FOR);
 }
@@ -101,7 +170,7 @@ function givePageBack(holder) {
   const picture = pictures.results.cloneNode();
   picture.style.marginTop = `${(-top / size.width) * 100}%`;
   holder.replaceChildren(picture);
-  holder.style.aspectRatio = `${size.width} / ${size.height - top}`;
+  holder.style.aspectRatio = `${size.width} / ${size.panelBottom - top}`;
   return size;
 }
 
@@ -111,14 +180,14 @@ function givePageBack(holder) {
 function askForPress(step, whenDone) {
   const holder = $("press-page");
   const size = givePageBack(holder);
-  const height = size.height - size.panelTop;
+  const height = size.panelBottom - size.panelTop;
   let from = 0;
   let onNothing = 0;
 
   const answer = what => {
     const seconds = ((performance.now() - from) / 1000).toFixed(1);
     const missed = onNothing ? `, after ${onNothing} press(es) on nothing` : "";
-    answers.T1 = `${what}, ${seconds} s${missed}`;
+    record("T1", `${what}, ${seconds} s${missed}`);
     whenDone();
   };
 
@@ -157,7 +226,13 @@ function go(to) {
   const number = questions.indexOf(step);
   $("count").textContent = number < 0 ? "" : `${number + 1} / ${questions.length}`;
   if (step.dataset.key === "T2") givePageBack($("look-page"));
-  if (step.dataset.step === "done") $("answers").value = written();
+  if (step.dataset.step === "done") {
+    finished = true;
+    $("answers").value = written();
+    $("taker").textContent = taker;
+    sayWhetherItArrived();
+    send();
+  }
   scrollTo(0, 0);
   // preventScroll: on a small screen the browser would otherwise bring the
   // field to the middle and push the question off the top.
@@ -166,17 +241,18 @@ function go(to) {
 
 const next = () => go(at + 1);
 
-/* What the person sends back. The labels are the answer sheet's own, in
-   English whatever language they answered in. */
+/* What the person can copy. The labels are the answer sheet's own, in English
+   whatever language they answered in; the number says which of the kept
+   answers these are, so nobody is counted twice. */
 function written() {
   const line = (key, label) => `${key} ${label}: ${answers[key]}`;
   return [
-    `Five-second test, pictures of ${spots.taken}`,
+    `Five-second test ${taker}, pictures of ${spots.taken}`,
     `Rating: ${answers.band}`,
-    `Device: ${device} picture, window ${answers.window}, ${document.documentElement.lang}`,
+    `Device: ${answers.device}`,
     `Seen before: ${answers.seen}`,
-    `First picture: ${answers["landing shown"]}`,
-    `Second picture: ${answers["results shown"]}`,
+    `First picture: ${answers.landing}`,
+    `Second picture: ${answers.results}`,
     "",
     line("L1", "what it does"),
     line("L2", "first step"),
@@ -194,7 +270,7 @@ async function copy() {
   try {
     await navigator.clipboard.writeText(field.value);
     copied = true;
-    $("copied").textContent = chinese ? "已复制。请粘贴到回复或私信里。" : "Copied. Now paste it into a reply or a message.";
+    $("copied").textContent = chinese ? "已复制。" : "Copied.";
   } catch {
     // Some browsers, and most apps' built-in ones, refuse. Select it all, so
     // that copying by hand is one more press.
@@ -207,11 +283,14 @@ async function copy() {
 
 const onSubmit = {
   intro(step) {
-    answers.band = new FormData(step).get("band");
     // The site's own line between a phone's layout and the rest.
     device = matchMedia("(max-width: 640px)").matches ? "phone" : "desktop";
-    answers.window = `${innerWidth}x${innerHeight}`;
     started = true;
+    // The tag on the link, as on the site's own links: ?from=reddit.
+    const tag = (new URLSearchParams(location.search).get("from") || "").trim().toLowerCase();
+    if (/^[a-z0-9-]{1,24}$/.test(tag)) record("from", tag);
+    record("band", new FormData(step).get("band"));
+    record("device", `${device} picture, window ${innerWidth}x${innerHeight}, ${document.documentElement.lang}`);
     loadPictures().catch(() => { $("broken").hidden = false; });
     next();
   },
@@ -220,14 +299,14 @@ const onSubmit = {
   },
   question(step) {
     // On one line, so that the text that comes back has a line per answer.
-    answers[step.dataset.key] = step.querySelector("textarea").value.trim().replace(/\s+/g, " ") || "(left empty)";
+    record(step.dataset.key, step.querySelector("textarea").value.trim().replace(/\s+/g, " ") || "(left empty)");
     next();
   },
   press(step) {
     askForPress(step, next);
   },
   seen(step) {
-    answers.seen = new FormData(step).get("seen");
+    record("seen", new FormData(step).get("seen"));
     next();
   },
   done: copy,
@@ -240,9 +319,11 @@ for (const step of steps) {
   });
 }
 
-// Leaving half way loses everything, because nothing is stored: ask first.
+// Leaving half way loses the rest of the test, and it cannot be taken twice:
+// ask first. At the end, only if something has not arrived.
 addEventListener("beforeunload", event => {
-  if (started && !copied) event.preventDefault();
+  const nothingToLose = finished && (copied || !Object.keys(unsent).length);
+  if (started && !nothingToLose) event.preventDefault();
 });
 
 go(0);

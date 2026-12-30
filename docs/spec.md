@@ -280,12 +280,12 @@ not slipped in while coding.
 
 ## 6. Data
 
-Sixteen tables and one view. Everything else is computed on demand, not
+Seventeen tables and one view. Everything else is computed on demand, not
 stored, so there is only one copy of the truth. Both database files use the
 same schema (ADR 0007); the last four tables are filled only in `dataset.db`,
 by `collect.py`, and stay empty on the server. `visits`, `dismissals`,
-`recommendations`, `topic_targets`, `plans` and `plan_problems` are the
-mirror image: filled only on the server, and empty in `dataset.db`.
+`recommendations`, `topic_targets`, `plans`, `plan_problems` and
+`test_answers` are the mirror image: filled only on the server, and empty in `dataset.db`.
 
 ```
 users
@@ -429,6 +429,14 @@ visits                                                  nextcf.db only
   source         text     — the tag on the link followed, "cf" for /?from=cf;
                             a short lowercase word or NULL, anything else
                             dropped (ADR 0017, amendment of 2026-12-06)
+
+test_answers                                            nextcf.db only
+  taker          text     — a random number the five-second test's page makes
+                            up each time; never the visitor cookie
+  question       text     — the answer sheet's name for it: "L1", "T1", "band"
+  answer         text     — one row per (taker, question); the first stays
+  answered_at    text     — ISO-8601 UTC
+                            temporary: goes when the test is over (ADR 0033)
 
 rating_changes                                          dataset.db only
   handle         text     — whose rating
@@ -1463,7 +1471,8 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   meant to come before the choice. *11-16:* its people, its questions and
   what counts as passing are written down before it is run, in
   `docs/five-second-test.md`. *12-28:* a page that gives it to people found
-  online, `static/five/`, is built; nobody has taken it yet.
+  online, `static/five/`, is built; nobody has taken it yet. *12-29:* it
+  shows the whole results page and keeps each answer itself (ADR 0033).
 - **Should the results page ask Codeforces by itself?** Raised 2026-10-11,
   when the author looked for a "solved" button and found none. Solved is
   read from the history (ADR 0026) and a history counts as fresh for ten

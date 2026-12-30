@@ -80,9 +80,26 @@
       names pages by their kind and fetches by number: no handle and no IP
       address is ever written to it.
     </p>
+    {# ADR 0033. The test_answers table, while the test runs. The one place
+       where something about the device is kept, so the bold line below says
+       "outside that test". #}
+    <h3 id="five-second-test">If you take the five-second test</h3>
     <p>
-      That is the whole list. <strong>No IP address, no browser or device
-      details, no referrer, no accounts, no passwords.</strong> Nothing here
+      A separate page, reached only from a post asking for testers, shows two
+      pictures of this site and asks seven questions. It keeps your answers,
+      when each was given, the rating band you chose, whether you had seen
+      the site before, your language, whether you got the phone&rsquo;s or
+      the computer&rsquo;s pictures and how big your window was, whether you
+      scrolled or left the page while a picture was up, and the tag on the
+      link. They are kept under a test number made up on the spot, which is
+      not the cookie below and is connected to no handle. To have them
+      removed, give that number; it is on the test&rsquo;s last screen. All
+      of them are deleted when the test is over.
+    </p>
+    <p>
+      That is the whole list. <strong>No IP address, no referrer, no accounts,
+      no passwords, and outside that test no browser or device
+      details.</strong> Nothing here
       is shared with anybody, sold, or sent anywhere else, and no page on this
       site loads anything from another company&rsquo;s server &mdash; no
       analytics, no fonts from a CDN, no trackers of any kind.

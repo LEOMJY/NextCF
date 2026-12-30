@@ -1553,6 +1553,44 @@ def record_visit(conn, visitor_id, handle, path, source=None):
         )
 
 
+# The most rows test_answers may hold. Anybody on the internet can write to
+# it, and it shares a 1 GB disk with everything that matters. One person's test
+# is 13 rows, so this is a few hundred people where three to five are expected;
+# at the longest answers allowed it is still under 20 MB.
+TEST_ANSWERS_LIMIT = 5000
+
+
+def save_test_answers(conn, taker, answers):
+    """Write down what one person answered in the five-second test.
+
+    `answers` is {question: answer}, already checked by web.py. The first
+    answer to a question stays: a repeat is the page sending again what it
+    never heard back about, and nobody can write over somebody else's.
+
+    Returns False, and writes nothing, if the table is full.
+    """
+    with conn:
+        if conn.execute("SELECT count(*) FROM test_answers").fetchone()[0] >= TEST_ANSWERS_LIMIT:
+            return False
+        conn.executemany(
+            "INSERT OR IGNORE INTO test_answers (taker, question, answer, answered_at) VALUES (?, ?, ?, ?)",
+            [(taker, question, answer, utc_now()) for question, answer in answers.items()],
+        )
+    return True
+
+
+def test_takers(conn):
+    """Everybody who began the five-second test, the earliest first.
+
+    Returns a list of (taker, when they began, {question: answer}).
+    """
+    takers = {}
+    for row in conn.execute("SELECT * FROM test_answers ORDER BY answered_at, rowid"):
+        began_and_answers = takers.setdefault(row["taker"], (row["answered_at"], {}))
+        began_and_answers[1][row["question"]] = row["answer"]
+    return [(taker, began, answers) for taker, (began, answers) in takers.items()]
+
+
 def _counted_rows(exclude_handles, exclude_visitors):
     """The WHERE clause and its parameters for "the visits that count".
 
@@ -2093,7 +2131,32 @@ def mark_unavailable(conn, sample_id, handle, reason):
         )
 
 
+def print_test_answers():
+    """`python db.py five`: the five-second test's answers, to be marked by hand.
+
+    Nothing is scored here. What counts as right is in
+    docs/five-second-test.md, and deciding it takes somebody reading.
+    """
+    init_db()
+    conn = connect()
+    try:
+        takers = test_takers(conn)
+    finally:
+        conn.close()
+
+    finished = sum("seen" in answers for _, _, answers in takers)
+    print(f"{len(takers)} began the five-second test, {finished} finished it")
+    for taker, began, answers in takers:
+        print(f"\n{taker}  {began}{'' if 'seen' in answers else '  STOPPED HALF WAY'}")
+        for question, answer in answers.items():
+            print(f"  {question:<8} {answer}")
+    return 0
+
+
 def main():
+    if sys.argv[1:] == ["five"]:
+        return print_test_answers()
+
     # init_db() only. This is a program run by hand, possibly while the web app
     # is running on the same file, so it reports unfinished jobs and does not
     # touch them -- see fail_orphaned_jobs().

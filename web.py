@@ -165,6 +165,17 @@ FAILURE_STATUS = {
 # visitors read the landing page and leave without typing one.
 VISITOR_COOKIE = "nextcf_visitor"
 
+# ---- the five-second test's answers (static/five/, ADR 0033)
+#
+# Every name an answer may be kept under; anything else is refused. The first
+# three are about the person (the tag on the link that brought them, their
+# rating band, what they took it on), "landing" and "results" are what
+# happened while each picture was up, and the rest are the sheet's own names
+# (docs/five-second-test.md).
+TEST_QUESTIONS = ("from", "band", "device", "landing", "L1", "L2", "L3", "results", "R1", "R2", "T1", "T2", "seen")
+TEST_TAKER_PATTERN = re.compile(r"^[a-z0-9]{8}$")
+TEST_ANSWER_LENGTH = 1000  # characters; the page's boxes stop there too
+
 # Long enough to cover the measuring period in section 9 and no longer.
 VISITOR_COOKIE_DAYS = 180
 
@@ -1641,6 +1652,49 @@ Disallow: /progress/
 @app.route("/robots.txt")
 def robots():
     return app.response_class(ROBOTS, mimetype="text/plain")
+
+
+@app.route("/five/answers", methods=["POST"])
+def test_answers():
+    """Keep what somebody has just answered in the five-second test.
+
+    static/five/five.js sends {"taker": ..., "answers": {question: answer}}
+    after every question, and sends again whatever it never heard back about.
+
+    ANYBODY CAN CALL THIS, so it takes only what the page sends: at most 64 KB,
+    JSON, a known question, a short piece of text. JSON is also what stops
+    another site's page from posting here through somebody's browser: a
+    browser asks this server's permission first for that kind of request, and
+    it is never given.
+
+    The visitor cookie is not read. The page promises that nothing kept says
+    who somebody is, and the cookie would lead to the handles they looked up.
+    """
+    # Checked while the body is read, so a huge one is refused (413) and not
+    # held in memory first.
+    request.max_content_length = 64 * 1024
+    sent = request.get_json(silent=True) if request.is_json else None
+    if not isinstance(sent, dict):
+        return jsonify({"error": "not JSON"}), 400
+
+    taker, answers = sent.get("taker"), sent.get("answers")
+    if not isinstance(taker, str) or not TEST_TAKER_PATTERN.match(taker):
+        return jsonify({"error": "no taker"}), 400
+    if not isinstance(answers, dict) or not answers:
+        return jsonify({"error": "no answers"}), 400
+
+    kept = {}
+    for question, answer in answers.items():
+        if question not in TEST_QUESTIONS or not isinstance(answer, str) or len(answer) > TEST_ANSWER_LENGTH:
+            return jsonify({"error": "not an answer"}), 400
+        # One line of printable text. These are read in a terminal, where an
+        # invisible character can move the cursor or hide a line.
+        kept[question] = " ".join("".join(c if c.isprintable() else " " for c in answer).split())
+
+    if not db.save_test_answers(get_db(), taker, kept):
+        log.warning("the five-second test's table is full; an answer was refused")
+        return jsonify({"error": "full"}), 503
+    return "", 204
 
 
 @app.route("/privacy")

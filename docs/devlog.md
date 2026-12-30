@@ -7583,3 +7583,40 @@ and a request that brings no cookie is a new person each time, so four of the
 explained yet. The rows go before the first post does, and from now on a check
 of the live site asks for headers only (HEAD, which is not counted) or for
 files under `static/`.
+
+Listed one by one, the sixth came 48 seconds after the push and before the
+check began, so it may be the host's own request to a new instance. The next
+deploy will show it: if another appears, every deploy adds a false person, and
+that has to stop being counted. The five rows are deleted.
+
+## 2026-12-29 — The test page shows the whole results page and keeps the answers
+
+The author looked at the test page as a tester would, and found two things
+wrong with it.
+
+**The second picture showed too little.** It was the first screen of the
+results page, because the sheet says "show its top". On a computer that
+screen is mostly the header: one problem of the five was on it, and half the
+questions after it are about the five. The picture is now the whole page, and
+it can be scrolled during its five seconds, as the real one is. The page
+writes down how many of the five were reached.
+
+**Copying the answers and posting them back was too much to ask.** Each
+answer is now sent to the server as it is given, in a table of its own (ADR
+0033). The copy button stays. Storing nothing had been the right choice while
+the database was emptied several times a day; the disk
+removed the reason, and the page had not been thought about again.
+
+The page asks for no comment now, for a second reason: a comment with the
+answers in it would be read by the next tester before the test.
+
+### How it was checked
+
+Seven new checks, 571 in all: what is not an answer is refused, an answer
+cannot be written over, a full table refuses, sending one is not a visit and
+sets no cookie, and `/privacy` says what is kept. An older one caught a mistake: the
+first screen's Chinese had used the character for "problem". The whole test
+was taken twice by script in a real browser, on both sizes. On the phone's,
+the connection was cut before the fourth question and came back on the last
+screen: the page said some answers had not arrived, sent them, and then said
+they had. No real person has taken it yet.

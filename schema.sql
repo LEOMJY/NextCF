@@ -556,6 +556,28 @@ CREATE INDEX IF NOT EXISTS idx_visits_visitor ON visits(visitor_id, visited_at);
 CREATE INDEX IF NOT EXISTS idx_visits_handle ON visits(handle, visited_at);
 
 
+-- What people answered in the five-second test (static/five/, ADR 0033): one
+-- row per question, written as each is answered, so somebody who stops half
+-- way still says where. Temporary: the table goes when the test is over.
+CREATE TABLE IF NOT EXISTS test_answers (
+    -- Eight random letters and digits the test page makes up each time it is
+    -- opened. NOT the visitor cookie, on purpose: nothing here can be joined
+    -- to `visits`, so an answer cannot be traced to a handle.
+    taker        TEXT NOT NULL,
+
+    -- The answer sheet's own name for it: L1, R2, T1, "band"
+    -- (web.TEST_QUESTIONS is the list).
+    question     TEXT NOT NULL,
+
+    answer       TEXT NOT NULL,
+    answered_at  TEXT NOT NULL,
+
+    -- One answer to a question. A row sent twice, because the reply to the
+    -- first was lost, is the same row.
+    PRIMARY KEY (taker, question)
+) STRICT;
+
+
 -- ============================================================ the dataset
 --
 -- Everything below is written by collect.py into dataset.db (ADR 0009).

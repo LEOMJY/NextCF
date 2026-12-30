@@ -12,10 +12,16 @@ if it is wrong. What these hold it to:
     on, every spot is inside its picture, and every button in the pictures
     still has that name on the results page. Renaming a button fails here,
     and the answer is to take the pictures again.
-  * IT KEEPS ITS PROMISE. "Nothing you type is sent or saved": no storage, no
-    cookie, no visit recorded, nothing asked of another server.
+  * IT KEEPS ITS PROMISE. Each answer is saved, and nothing that says who gave
+    it: no cookie sent or set, no storage in the browser, no visit recorded,
+    nothing asked of another server, and /privacy says what is kept.
+  * ONLY ANSWERS GET IN. Anybody can post to /five/answers, so what is not an
+    answer is refused, an answer cannot be written over, and the table has a
+    limit (ADR 0033).
 """
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -153,10 +159,12 @@ def every_button_still_has_its_name():
             assert f">{what}</button>" in results, f"no button is called {what!r} now: take the pictures again"
 
 
-def nothing_is_sent_or_saved():
+def only_answers_are_sent():
     for word in ("localStorage", "sessionStorage", "indexedDB", "cookie", "sendBeacon", "XMLHttpRequest", "WebSocket"):
         assert word not in SCRIPT, f"five.js uses {word}"
-    assert re.findall(r"fetch\(([^)]*)\)", SCRIPT) == ['"spots.json"'], "five.js fetches something else"
+    asked = re.findall(r'fetch\("([^"]*)"', SCRIPT)
+    assert asked == ["/five/answers", "spots.json"] and SCRIPT.count("fetch(") == 2, f"five.js fetches {asked}"
+    assert 'credentials: "omit"' in SCRIPT, "the site's cookie goes with the answers"
     assert not re.search(r"<form[^>]*\b(action|method)=", PAGE), "a form is sent somewhere"
     for text in (PAGE, CSS, SCRIPT):
         assert not re.search(r"https?://|[\"'(]//", text), "something is asked of another server"
@@ -177,8 +185,118 @@ def taking_the_test_is_not_a_visit():
 
 def the_way_out_is_tagged():
     links = re.findall(r'<a href="([^"]+)"', PAGE)
-    assert links and set(links) == {"/?from=test"}, links
+    assert set(links) == {"/?from=test", "/privacy?from=test#five-second-test"}, links
     assert PAGE.index(links[0]) > PAGE.index('data-step="done"'), "the site is linked before the end"
+
+
+def send(answers, taker="abcd2345", **more):
+    return client.post("/five/answers", json={"taker": taker, "answers": answers}, **more)
+
+
+def kept():
+    conn = db.connect()
+    try:
+        return {taker: answers for taker, _, answers in db.test_takers(conn)}
+    finally:
+        conn.close()
+
+
+def empty_the_table():
+    conn = db.connect()
+    with conn:
+        conn.execute("DELETE FROM test_answers")
+    conn.close()
+
+
+def every_answer_is_kept_and_nothing_else():
+    empty_the_table()
+    response = send({"band": "1000-1499"})
+    assert response.status_code == 204, response.status_code
+    assert "Set-Cookie" not in response.headers, "sending an answer sets a cookie"
+    send({"L1": "推荐题目 for me"})
+    send({"L1": "somebody else"}, taker="wxyz6789")
+    assert kept() == {
+        "abcd2345": {"band": "1000-1499", "L1": "推荐题目 for me"},
+        "wxyz6789": {"L1": "somebody else"},
+    }, kept()
+    conn = db.connect()
+    try:
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(test_answers)")}
+        visits = conn.execute("SELECT count(*) FROM visits").fetchone()[0]
+    finally:
+        conn.close()
+    assert columns == {"taker", "question", "answer", "answered_at"}, columns
+    assert visits == 0, "sending an answer was recorded as a visit"
+
+
+def the_first_answer_stays():
+    empty_the_table()
+    send({"L1": "first"})
+    assert send({"L1": "second", "L2": "new"}).status_code == 204
+    assert kept() == {"abcd2345": {"L1": "first", "L2": "new"}}, kept()
+
+
+def what_is_not_an_answer_is_refused():
+    empty_the_table()
+    refused = {
+        "an unknown question": send({"handle": "tourist"}),
+        "a number": send({"L1": 5}),
+        "too long": send({"L1": "x" * (web.TEST_ANSWER_LENGTH + 1)}),
+        "one good, one bad": send({"L1": "fine", "nope": "x"}),
+        "no answers": send({}),
+        "a bad taker": send({"L1": "x"}, taker="../../etc"),
+        "a list": client.post("/five/answers", json=[1]),
+        "a form": client.post("/five/answers", data={"taker": "abcd2345"}),
+        "text that is JSON": client.post("/five/answers", data='{"taker":"abcd2345","answers":{"L1":"x"}}',
+                                         content_type="text/plain"),
+        "broken JSON": client.post("/five/answers", data="{", content_type="application/json"),
+    }
+    for what, response in refused.items():
+        assert response.status_code == 400, f"{what}: {response.status_code}"
+    huge = client.post("/five/answers", data=b'"' + b"x" * 70_000 + b'"', content_type="application/json")
+    assert huge.status_code == 413, f"70 KB: {huge.status_code}"
+    assert kept() == {}, kept()
+
+
+def a_full_table_refuses():
+    empty_the_table()
+    limit, db.TEST_ANSWERS_LIMIT = db.TEST_ANSWERS_LIMIT, 2
+    try:
+        assert send({"L1": "a", "L2": "b"}).status_code == 204
+        assert send({"L3": "c"}).status_code == 503
+    finally:
+        db.TEST_ANSWERS_LIMIT = limit
+    assert kept() == {"abcd2345": {"L1": "a", "L2": "b"}}, kept()
+
+
+def the_page_and_the_server_agree():
+    """A name five.js uses and web.py does not know is an answer lost."""
+    names = set(re.findall(r'record\("(\w+)"', SCRIPT))
+    names |= set(re.findall(r'data-(?:key|picture)="(\w+)"', PAGE))
+    assert names == set(web.TEST_QUESTIONS), names ^ set(web.TEST_QUESTIONS)
+    boxes = re.findall(r"<textarea[^>]*>", PAGE)
+    limits = [re.search(r'maxlength="(\d+)"', box) for box in boxes if "readonly" not in box]
+    assert limits and all(m and int(m.group(1)) <= web.TEST_ANSWER_LENGTH for m in limits), boxes
+
+
+def the_report_can_be_read():
+    empty_the_table()
+    send({"band": "1000-1499", "L1": "one\ntwo \x1b[2J three", "seen": "no"})
+    send({"L1": "left"}, taker="wxyz6789")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        db.print_test_answers()
+    report = out.getvalue()
+    assert "2 began the five-second test, 1 finished it" in report, report
+    assert "one two [2J three" in report and "\x1b" not in report, repr(report)
+    assert report.count("STOPPED HALF WAY") == 1, report
+
+
+def privacy_says_what_the_test_keeps():
+    page = words(client.get("/privacy").get_data(as_text=True))
+    assert 'id="five-second-test"' in page, "the test's link to /privacy leads nowhere"
+    for promise in ("your answers", "rating band", "how big your window was", "tag on the link", "test number"):
+        assert promise in page, f"/privacy does not mention: {promise}"
 
 
 print("what it asks")
@@ -194,9 +312,18 @@ check("every spot is inside its picture, 'too hard' on all five", every_spot_is_
 check("every button in them still has its name on the site", every_button_still_has_its_name)
 
 print("\nwhat it promises")
-check("nothing is sent or saved", nothing_is_sent_or_saved)
+check("only the answers are sent, without the cookie", only_answers_are_sent)
 check("taking the test is not a visit, and sets no cookie", taking_the_test_is_not_a_visit)
 check("the real site is linked only at the end, tagged", the_way_out_is_tagged)
+
+print("\nwhat it keeps")
+check("every answer is kept, and nothing about who gave it", every_answer_is_kept_and_nothing_else)
+check("the first answer to a question stays", the_first_answer_stays)
+check("what is not an answer is refused", what_is_not_an_answer_is_refused)
+check("a full table refuses", a_full_table_refuses)
+check("the page and the server agree on every name", the_page_and_the_server_agree)
+check("the report can be read, and shows who stopped", the_report_can_be_read)
+check("/privacy says what the test keeps", privacy_says_what_the_test_keeps)
 
 print(f"\n{passed} passed, {failed} failed")
 shutil.rmtree(SCRATCH, ignore_errors=True)

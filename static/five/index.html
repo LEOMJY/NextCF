@@ -50,8 +50,8 @@
           <span lang="zh">我会给你看一个网页五秒钟，然后挡住，问你几个问题。没有错误答案：测的是网页，不是你。</span>
         </p>
         <p>
-          <span lang="en">Two pictures, seven short questions. Nothing you type is sent or saved: at the end you copy your answers and send them back yourself.</span>
-          <span lang="zh">一共两张图，七个小问题。你写的内容不会被发送或保存：最后由你自己复制答案，发回给我。</span>
+          <span lang="en">Two pictures, seven short questions. Each answer is saved as you give it, for me to read. No account and no name: please don't write your handle in an answer.</span>
+          <span lang="zh">一共两张图，七个小问题。你每回答一个，答案就会自动保存下来给我看。不用登录，也不记名：请不要在答案里写你的用户名。</span>
         </p>
         <fieldset>
           <legend>
@@ -89,7 +89,7 @@
           <span lang="en">What does this site do?</span>
           <span lang="zh">这个网站是做什么的？</span>
         </label>
-        <textarea id="L1" rows="3"></textarea>
+        <textarea id="L1" rows="3" maxlength="1000"></textarea>
         <p class="hint">
           <span lang="en">If you have no idea, say so. That is a useful answer.</span>
           <span lang="zh">如果完全不知道，就写不知道，这也是有用的答案。</span>
@@ -102,7 +102,7 @@
           <span lang="en">What would you do first on it?</span>
           <span lang="zh">你在上面第一步会做什么？</span>
         </label>
-        <textarea id="L2" rows="3"></textarea>
+        <textarea id="L2" rows="3" maxlength="1000"></textarea>
         <button class="go"><span lang="en">Next</span><span lang="zh">下一题</span></button>
       </form>
 
@@ -111,7 +111,7 @@
           <span lang="en">What do you remember seeing?</span>
           <span lang="zh">你记得看到了什么？</span>
         </label>
-        <textarea id="L3" rows="3"></textarea>
+        <textarea id="L3" rows="3" maxlength="1000"></textarea>
         <button class="go"><span lang="en">Next</span><span lang="zh">下一题</span></button>
       </form>
 
@@ -123,8 +123,8 @@
           <span lang="zh">再看五秒</span>
         </h1>
         <p>
-          <span lang="en">You typed your Codeforces handle into that site and pressed the button. This is the page you got.</span>
-          <span lang="zh">你在刚才的网站上输入了自己的 Codeforces 用户名（handle），按了按钮。接下来是你看到的页面。</span>
+          <span lang="en">You typed your Codeforces handle into that site and pressed the button. This is the page you got. It is longer than your screen: scroll it, as you would a real one.</span>
+          <span lang="zh">你在刚才的网站上输入了自己的 Codeforces 用户名（handle），按了按钮。接下来是你看到的页面。它比屏幕长，可以像平时一样往下滚动。</span>
         </p>
         <p class="upright">
           <span lang="en">Please hold your phone upright first.</span>
@@ -138,7 +138,7 @@
           <span lang="en">What was that page showing you?</span>
           <span lang="zh">刚才那个页面在给你看什么？</span>
         </label>
-        <textarea id="R1" rows="3"></textarea>
+        <textarea id="R1" rows="3" maxlength="1000"></textarea>
         <button class="go"><span lang="en">Next</span><span lang="zh">下一题</span></button>
       </form>
 
@@ -147,7 +147,7 @@
           <span lang="en">What did the percentage next to each problem mean?</span>
           <span lang="zh">每道题旁边的百分比是什么意思？</span>
         </label>
-        <textarea id="R2" rows="3"></textarea>
+        <textarea id="R2" rows="3" maxlength="1000"></textarea>
         <button class="go"><span lang="en">Next</span><span lang="zh">下一题</span></button>
       </form>
 
@@ -172,7 +172,7 @@
           <span lang="en">Now say you solved one. How does the site find out?</span>
           <span lang="zh">如果你做出来了一道，网站怎么知道？</span>
         </label>
-        <textarea id="T2" rows="3"></textarea>
+        <textarea id="T2" rows="3" maxlength="1000"></textarea>
         <button class="go"><span lang="en">Next</span><span lang="zh">下一步</span></button>
         <div class="page" id="look-page"></div>
       </form>
@@ -191,12 +191,22 @@
 
       <form data-step="done" hidden>
         <h1>
-          <span lang="en">Thank you. One step left</span>
-          <span lang="zh">谢谢！还差最后一步</span>
+          <span lang="en">Thank you!</span>
+          <span lang="zh">谢谢！</span>
         </h1>
+        <div role="status">
+          <p id="arrived" hidden>
+            <span lang="en">Your answers have arrived. You can close this page.</span>
+            <span lang="zh">你的答案已经收到，可以关掉这个页面了。</span>
+          </p>
+          <p class="broken" id="waiting">
+            <span lang="en">Some of your answers have not arrived yet; the page keeps trying. If this doesn't change, please copy them and send them to me in a message.</span>
+            <span lang="zh">有些答案还没有送到，页面正在重试。如果一直这样，请复制答案，用私信发给我。</span>
+          </p>
+        </div>
         <p>
-          <span lang="en">Your answers are only on this screen. Copy them, and send them back where you found the link, as a reply or a message.</span>
-          <span lang="zh">你的答案只在这个屏幕上。请复制下来，回到你看到链接的地方，用回复或私信发给我。</span>
+          <span lang="en">Here is what you wrote, if you want to copy it. Please don't post it in the comments: somebody may read it before taking the test.</span>
+          <span lang="zh">下面是你写的内容，想留一份可以复制。请不要发在评论区：别人可能会在做测试之前看到。</span>
         </p>
         <textarea id="answers" rows="18" readonly aria-label="Your answers / 你的答案"></textarea>
         <button class="go"><span lang="en">Copy my answers</span><span lang="zh">复制答案</span></button>
@@ -205,10 +215,14 @@
           <span lang="en">Curious? <a href="/?from=test">This is the real site.</a></span>
           <span lang="zh">想看看真的网站？<a href="/?from=test">在这里。</a></span>
         </p>
+        <p class="hint">
+          <span lang="en">Your test number is <code id="taker"></code>. <a href="/privacy?from=test#five-second-test">What is kept, and how to have it deleted.</a></span>
+          <span lang="zh">你的测试编号在上面第一行。<a href="/privacy?from=test#five-second-test">保存了什么，怎么删除。</a></span>
+        </p>
       </form>
     </main>
 
     <!-- The five seconds. five.js puts the picture in and takes it out. -->
-    <div class="flash" id="flash" hidden></div>
+    <div class="flash" id="flash" tabindex="-1" hidden></div>
   </body>
 </html>

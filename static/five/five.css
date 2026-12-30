@@ -170,6 +170,14 @@ html[lang="zh"] main span[lang="en"] {
   overflow: hidden;
 }
 
+/* The results page, whole. The scroll bar is left showing: it is what says
+   there is more. */
+.flash.scrolls {
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  outline: 0;
+}
+
 /* The window the picture is seen through. On a computer it is one screen of
    the page, as large as fits; on a phone it is the phone's own screen, and
    the picture runs off the bottom of it as the real page does. */
@@ -192,6 +200,12 @@ html[lang="zh"] main span[lang="en"] {
 .screen.phone {
   width: 100%;
   height: 100%;
+}
+
+/* The whole page: as wide as one screen of it would be, and as long as it is. */
+.screen.whole {
+  height: auto;
+  aspect-ratio: auto;
 }
 
 /* The page given back: the picture from the panel with the five downwards.
