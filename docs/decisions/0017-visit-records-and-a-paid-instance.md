@@ -208,5 +208,6 @@ not exist yet is a site that cannot start.
 
 **Checked** by running `python db.py` on the server: it names the file on the
 disk, holds one recorded visit, and counts no people, because that visit was
-the author's. **Not checked yet:** that the file survives a deploy. That one
-row is what the next deploy is measured against.
+the author's. **And it survives a deploy:** the push later that day replaced
+the running instance, and the one history looked up before it (39 submissions,
+its plan of five) was still there afterwards.

@@ -7573,5 +7573,13 @@ different from what was written down in September: the plan has a new name
 in it and nobody counted, because the one visit is the author's and the
 settings that exclude the author work.
 
-Still to prove: that the file is there after a deploy. The next push is the
-test. The visit must still be there afterwards.
+Left to prove was that the file is there after a deploy, and the next push was
+the test. It is: a new instance, and the same user, 39 submissions and plan of
+five as before it.
+
+A mistake in checking it. The pages were fetched with a script after the push,
+and a request that brings no cookie is a new person each time, so four of the
+"people" in the live count are the check itself. A sixth visit is not
+explained yet. The rows go before the first post does, and from now on a check
+of the live site asks for headers only (HEAD, which is not counted) or for
+files under `static/`.
