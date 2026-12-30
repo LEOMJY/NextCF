@@ -1474,6 +1474,10 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   online, `static/five/`, is built; nobody has taken it yet. *12-29:* it
   shows the whole results page and keeps each answer itself (ADR 0033).
   The first post went up the same day, so answers count until 2027-01-05.
+  *12-30:* 20 strangers finished it in one night and **no question passes**.
+  The results page is read as a profile, not as five problems to do (1 of
+  20 right); the landing page's purpose is caught by 5 of 20. What to change
+  is not chosen yet; whatever changes is asked again of new people.
 - **Should the results page ask Codeforces by itself?** Raised 2026-10-11,
   when the author looked for a "solved" button and found none. Solved is
   read from the history (ADR 0026) and a history counts as fresh for ten

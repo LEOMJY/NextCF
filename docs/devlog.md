@@ -7639,3 +7639,60 @@ see it. By the sheet's rule answers are taken for seven days, until
 2027-01-05. Nothing is deployed in that week unless something is broken: with
 a disk attached a deploy takes the site down for a moment, and somebody could
 be half way through.
+
+## 2026-12-30 — The five-second test after one night: every question fails
+
+The worry the evening before was that nobody would notice the Codeforces post.
+It brought 47 runs in four hours. Matched by
+window size and time, which is a guess, they are about 38 people: several
+closed the page and started again. 22 runs reached the end. Two of those said
+they had seen the test before and are counted apart, which leaves **20
+people, one of them on a phone**. The sheet asked for three to five.
+
+Marked by the rules in `docs/five-second-test.md`, as they stood before
+anybody was asked:
+
+| | Right, of 20 | The rest |
+|---|---|---|
+| L1 what the site does | 5 | 7 half: something about ratings or profiles; 8 no idea |
+| L2 first step: type a handle | 7 | mostly no idea |
+| R1 what the results page shows | 1 | 12 took it for their own statistics, a rating graph or problems already done |
+| R2 what the percentage means | 2 | nearly all no idea; one took it for the problem's own solve rate |
+| T1 "too hard" within five seconds | 6 | 8 more pressed it, in 8 to 32 seconds; 6 pressed something else |
+| T2 what to do after solving it | 3 | 4 named "too easy", others "skip" or no idea |
+
+A question passes when everybody is right. None does, and answers still to
+come cannot change that. The week stays open until 2027-01-05 as written, but
+there is no reason to post anywhere else.
+
+### What the pages did wrong
+
+**The results page looks like a profile.** Its order is the handle in the
+largest letters, "200 submissions", a rating graph, and only then a panel
+whose heading is the single word "Next". Below that is a long table of topics
+and another of old submissions. People answered "my stats", "the problems
+that i did..?", "Dashboard". The page's one job is to hand over five problems,
+and nothing at its top says so.
+
+**On the landing page the loudest name is somebody else's.** Eight of the 20
+wrote down "tourist", the example in the handle field. Several others
+remembered the graph. Both say "a rating site".
+
+**The chance is explained only under the list**, in the smallest text of the
+panel, after all five numbers.
+
+**The buttons have no place for "solved it".** "Too easy" is the nearest thing
+to it on each row, so that is what people reach for.
+
+Two people also said the pages looked generated. The question was never
+asked, so it is not a count, but §7.1 of the spec is about exactly that.
+
+### What the test itself did wrong
+
+- Five seconds for a page four and a half screens long is little. Several
+  answers to R2 are "too fast" or "did not see". R2 therefore says that the
+  number is not noticed, more than that it is misunderstood. R1 does not have
+  that excuse: people were sure of what they saw, and wrong.
+- 15 of the 47 runs end right after the first picture, before a word was
+  typed, though seven of those look like people who then started again.
+- 20 people came from one post on one site, on one night.
