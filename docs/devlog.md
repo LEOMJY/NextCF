@@ -7625,3 +7625,8 @@ they had. No real person has taken it yet.
 Live the same evening. The first answers kept on the server are the author's
 own click through it on a computer: twelve rows, all where they should be, and
 no visit recorded. They are not a result and are deleted.
+
+Then the author took it on a phone, and did not understand the last question,
+"How does the site find out?" It asked a visitor to explain the inside of the
+site. It now asks what they would do on the page after solving the problem.
+What counts as right was rewritten with it, before any stranger was asked.

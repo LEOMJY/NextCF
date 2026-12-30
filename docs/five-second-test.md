@@ -126,12 +126,18 @@ couldn't solve it. What would you press?" /
 - *Wrong:* "skip", nothing, hunting for something else, or longer than
   five seconds.
 
-**T2.** "Now say you solved one. How does the site find out?" /
-如果你做出来了一道，网站怎么知道？
+**T2.** "Now say you did solve it, on Codeforces. Back on this page, what would you do?" /
+再假设你在 Codeforces 上做出来了这道题。回到这个页面，你会做什么？
 
-- *Right:* it checks Codeforces by itself, or they point at "Check what I
-  solved".
-- *Wrong:* they look for a "solved" button, or have no idea.
+- *Right:* press "Check what I solved"; or nothing, go on to the next one,
+  because the page finds out by itself.
+- *Wrong:* they look for a "solved" button, press "too easy", "skip" or
+  "Swap the five" to say it is done, or have no idea.
+- *Reworded 2026-12-29, before any stranger was asked.* It was "How does the
+  site find out?", and the author, taking the test, did not understand it: it
+  asks how the site works inside, which no visitor has a reason to think
+  about. What matters is whether somebody who has solved one knows what to
+  do, so it asks that.
 
 ## Counting
 
@@ -230,4 +236,4 @@ words.
 | **R1** what the page shows | | | |
 | **R2** what the percentage means | | | |
 | **T1** couldn't solve it: pressed what, how many seconds | | | |
-| **T2** how a solve is found | | | |
+| **T2** solved it: would do what | | | |

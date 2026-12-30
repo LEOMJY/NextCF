@@ -260,7 +260,7 @@ function written() {
     line("R1", "what the page showed"),
     line("R2", "the percentage"),
     line("T1", "couldn't solve it, pressed"),
-    line("T2", "how a solve is found"),
+    line("T2", "solved it, would do"),
   ].join("\n");
 }
 
