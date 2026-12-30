@@ -988,6 +988,12 @@ five holds only the notes that apply to this visitor. The definition of
 Rating and Chance, which applies to everybody, shrinks to the page's one
 line of explanation, and the rest of it lives on `/how`.
 
+*Amended 2026-12-30.* There are two lines above the five now. The first says
+what the percentage is, which only two of 20 strangers knew when it stood
+under the table (the five-second test); the second is the target and the
+plan, as before. The rule against adding a line above stands for everything
+else. After the five comes the field, at every width, then the topics.
+
 The React rejection in §7 was re-examined against this section and stood at
 v0.2; React was adopted for interactive components only on 2026-09-13 (ADR
 0008), and it does not change the rule that styling is the tokens in one
