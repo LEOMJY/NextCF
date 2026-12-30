@@ -7632,8 +7632,10 @@ site. It now asks what they would do on the page after solving the problem.
 What counts as right was rewritten with it, before any stranger was asked.
 
 The first post asking for testers went up on Codeforces the same evening,
-tagged `?from=cf`, and a second on Reddit's r/codeforces, tagged
-`?from=reddit`. By the sheet's rule answers are taken for seven days, until
+tagged `?from=cf`. A second, on Reddit's r/codeforces, tagged `?from=reddit`,
+was removed by Reddit's own filter within minutes; it looked published to the
+author, and only a window that was not signed in showed that nobody else could
+see it. By the sheet's rule answers are taken for seven days, until
 2027-01-05. Nothing is deployed in that week unless something is broken: with
 a disk attached a deploy takes the site down for a moment, and somebody could
 be half way through.
