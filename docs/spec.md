@@ -581,7 +581,7 @@ history, so the count jumps from nothing to everything, and the page follows
 | Background jobs | A worker thread plus the `jobs` table | Long work cannot happen inside a web request, and job state must survive a restart |
 | Scheduling | A timed loop in a thread inside the web app | Keeps the problemset current and re-syncs people who come back — ADR 0020. Not the host's cron: a cron service on Render cannot read another service's disk, and a second program would break the job-cleanup rule — ADR 0007 |
 | Web server | Waitress | Flask's built-in server is development-only. Pure Python, so the deployed setup also runs on Windows and can be tested before pushing |
-| Hosting | Render: the free instance until launch, then a Starter instance with a 1 GB persistent disk — ADR 0017 | Connects to GitHub, redeploys on push. The free tier sleeps when idle and keeps no file it writes; the paid instance is what makes visit records, the nightly re-sync and a cold start of nothing possible — see `docs/decisions/0003-hosting.md` |
+| Hosting | Render: a paid instance (0.5 CPU, 512 MB) with a 1 GB persistent disk since 2026-12-29; the free one before that — ADR 0017 | Connects to GitHub, redeploys on push. The free tier sleeps when idle and keeps no file it writes; the paid instance is what makes visit records, the nightly re-sync and a cold start of nothing possible — see `docs/decisions/0003-hosting.md` |
 
 Explicitly rejected:
 
@@ -639,6 +639,10 @@ than on price: the instance would still sleep, so the nightly re-sync would
 have no process to run in at night, and a returning visitor's rows would still
 be wiped several times a day. The same payment ends the cold start ADR 0003
 deferred until before launch.
+
+**Done 2026-12-29.** The disk is mounted at `/var/data` and `NEXTCF_DB` points
+at `/var/data/nextcf.db`. Everything above about the file vanishing describes
+the free instance, and is kept for why the decision was made.
 
 History: moved from v0.1 to v0.2 because v0.1 stored nothing, then carried past
 v0.2 unanswered although the devlog twice said it was due before v0.3. The

@@ -155,9 +155,9 @@ FAILURE_STATUS = {
 # ------------------------------------------------------------------- visits
 #
 # ADR 0017. Section 9 needs 50 people who are not the author, 20 of them
-# twice, and on the free instance nothing written survives a spin-down -- so
-# the recording has to be in place before the first stranger arrives, and the
-# file has to move onto a paid disk before that too.
+# twice, and a visit that was not recorded cannot be recovered later -- so the
+# recording was in place, and the file on a paid disk, before the first
+# stranger arrived.
 
 # A random value, kept in a cookie this site sets itself, used for nothing but
 # counting. It is not a login and it identifies nobody: it says only "this

@@ -7557,3 +7557,21 @@ test was also taken twice by script in a real browser, at 1366 × 680 in
 English and 390 × 700 in Chinese: each picture up for 5.0 seconds, the
 press on "too hard" recorded as that, nothing stored, and nothing asked of
 any other server. No real person has taken it yet.
+
+## 2026-12-29 — The paid instance and its disk
+
+Bought before the first tester, as ADR 0017 said: the free server emptied
+the database every time it slept, and took half a minute to wake. The landing
+page took 31 seconds to answer yesterday after a quiet spell; today, 0.2.
+
+No code changed. ADR 0017 had put the database's path in a setting, so moving
+it was typing `/var/data/nextcf.db` into the host's page. Two things were
+different from what was written down in September: the plan has a new name
+(`0.5c-512mb`, not Starter), and it is chosen on a page called Compute.
+
+`python db.py`, run on the server, shows the file on the disk with one visit
+in it and nobody counted, because the one visit is the author's and the
+settings that exclude the author work.
+
+Still to prove: that the file is there after a deploy. The next push is the
+test. The visit must still be there afterwards.

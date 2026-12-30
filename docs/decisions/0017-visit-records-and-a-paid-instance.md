@@ -188,3 +188,25 @@ excluded as above.
 - **A fixed list of allowed tags in the code.** Tighter, but every new place
   to post would need a code change and a push first. A pattern lets the
   author make up a tag on the day of the post.
+
+## Amendment, 2026-12-29: paid for, and the file is on the disk
+
+Decision 2 is carried out, before the five-second test's first stranger.
+
+- **The instance** is `0.5c-512mb`, $7 a month. This record calls it Starter;
+  the host renamed its plans in August 2026, with the same size and price.
+- **The disk** is 1 GB, $0.25 a month, mounted at `/var/data`: a folder of
+  its own rather than one inside the source code, so a deploy, which replaces
+  the source code, has nothing to do with it.
+- **Three settings on the host**, and no change to the code: `NEXTCF_DB` is
+  `/var/data/nextcf.db`; `NEXTCF_AUTHOR_HANDLES` and `NEXTCF_AUTHOR_VISITORS`
+  name the author, so that they are not counted.
+
+The order matters. The instance comes first, because a free one cannot have a
+disk; then the disk; and the path last, because a path into a folder that does
+not exist yet is a site that cannot start.
+
+**Checked** by running `python db.py` on the server: it names the file on the
+disk, holds one recorded visit, and counts no people, because that visit was
+the author's. **Not checked yet:** that the file survives a deploy. That one
+row is what the next deploy is measured against.

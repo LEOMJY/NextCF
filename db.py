@@ -40,12 +40,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SCHEMA_PATH = HERE / "schema.sql"
 
-# Overridable from the environment, the way serve.py reads PORT. On the free
-# Render instance this file is a cache that is allowed to vanish: the instance
-# loses its disk on every redeploy, restart and spin-down, and everything in
-# here can be fetched again (ADR 0007). The day something stored here cannot be
-# fetched again -- visit records, v0.7 -- it moves to storage that survives, at
-# a different path, and that becomes a setting on the host, not a code change.
+# Overridable from the environment, the way serve.py reads PORT. On the server
+# it is set to a path on the paid disk (ADR 0017, since 2026-12-29), because
+# visit records and practice plans cannot be fetched again. Without the setting
+# the file sits beside the code, which on the host is emptied by every deploy.
 DB_PATH = Path(os.environ.get("NEXTCF_DB", HERE / "nextcf.db"))
 
 
