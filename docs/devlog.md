@@ -7585,9 +7585,10 @@ of the live site asks for headers only (HEAD, which is not counted) or for
 files under `static/`.
 
 Listed one by one, the sixth came 48 seconds after the push and before the
-check began, so it may be the host's own request to a new instance. The next
-deploy will show it: if another appears, every deploy adds a false person, and
-that has to stop being counted. The five rows are deleted.
+check began, so it looked like the host's own request to a new instance, which
+would have meant a false person with every deploy. The next deploy, the same
+evening, added no row, so it is not that, and who it was stays unknown. The
+five rows are deleted.
 
 ## 2026-12-29 — The test page shows the whole results page and keeps the answers
 
@@ -7620,3 +7621,7 @@ was taken twice by script in a real browser, on both sizes. On the phone's,
 the connection was cut before the fourth question and came back on the last
 screen: the page said some answers had not arrived, sent them, and then said
 they had. No real person has taken it yet.
+
+Live the same evening. The first answers kept on the server are the author's
+own click through it on a computer: twelve rows, all where they should be, and
+no visit recorded. They are not a result and are deleted.
