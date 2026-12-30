@@ -14,7 +14,7 @@
      heading is the head size rather than the display size, rows are tight,
      and the accent colour appears only on a verdict that says OK -- which is
      the one thing somebody scanning this table is looking for. #}
-  <div class="tool">
+  <div class="tool results">
     <h1>{{ handle }}</h1>
 
     {# <time> is the element for a machine-readable instant. The words are
@@ -96,8 +96,9 @@
       {% endif %}
     {% endmacro %}
 
-    {# THE FIELD OVER THE FIVE: the landing page's field, still, with this
-       visitor's five standing in it as flags (static/strip.js). Outside the
+    {# THE FIELD: the landing page's field, still, with this visitor's five
+       standing in it as flags (static/strip.js). Written before the five and
+       shown after them (style.css, "the five come first"). Outside the
        island, which would draw over it; the island tells the script when the
        five change. Hidden until the script has drawn it, so a page without
        script never shows an empty frame -- the table below says everything
@@ -119,7 +120,12 @@
     {# id="next": where "put back" and "swap the five" come back to (web.py,
        LIST_ANCHOR). #}
     <section class="recs" id="next">
-      <h2>Next{% if recs.topic %} in {{ recs.topic }}{% endif %}</h2>
+      {# The landing page's own words, so that whoever pressed "Find my five"
+         sees they have arrived. It was "Next", and strangers took the page for
+         their statistics (the five-second test, 2026-12-30). "Five" only over
+         five: a small topic can have fewer left, and a list that is still
+         loading has none. Recommendations.jsx writes the same heading. #}
+      <h2>{% if recs.state == "ok" and recs.problems | length == 5 %}Five problems{% else %}Problems{% endif %} to solve next{% if recs.topic %} in {{ recs.topic }}{% endif %}</h2>
       {# What a press did, for a screen reader, when the page's script made
          it without a reload (ADR 0030): Recommendations.jsx fills it in.
          Empty here -- a press without script reloads the page, and the row
@@ -135,6 +141,13 @@
       {% endif %}
 
       {% if recs.state == "ok" %}
+        {# What the big number is, before the numbers rather than after them:
+           two of 20 strangers could say (the five-second test, 2026-12-30).
+           Only the topic model's number is about this visitor; the
+           rating-only one is explained under the table. #}
+        {% if recs.source == "topic" %}
+          <p class="meta recs-means">The % is your chance of solving it on the first try.</p>
+        {% endif %}
         {# ONE LINE ABOVE THE FIVE: where they aim, and how far the plan has
            got (ADR 0026). Everything that explains the numbers is under the
            table. Found by the review of 2026-09-28: six paragraphs stood
@@ -152,7 +165,7 @@
             <tr>
               <th>Problem</th>
               <th class="num">Rating</th>
-              <th class="num">Chance</th>
+              <th class="num">{% if recs.source == "topic" %}Your chance{% else %}Chance{% endif %}</th>
             </tr>
           </thead>
           <tbody>
@@ -164,7 +177,7 @@
               <tr id="p-{{ problem.id }}"{% if problem.solved or problem.outcome %} class="settled"{% endif %}>
                 <td><div class="prob">
                   {# The problem's rank as a square and its id, as on the
-                     landing page and on the flag over the five. #}
+                     landing page and on its flag in the field. #}
                   <span class="sw{% if problem.rank %} rank-{{ problem.rank }}{% endif %}" aria-hidden="true"></span>
                   <span class="pid">{{ problem.id }}</span>
                   <a href="{{ problem.url }}">{{ problem.name }}</a>
@@ -202,7 +215,7 @@
 
                      A form and a POST, like every other button here. The
                      verdict rides on the button itself -- three submits, one
-                     name, three values -- so this needs no JavaScript and
+                     name, three values, and "solved" beside them -- so this needs no JavaScript and
                      works the same with scripting off. "skip" is the one
                      that says nothing about difficulty (ADR 0028). #}
                   <form class="verdict-form" method="post"
@@ -211,6 +224,14 @@
                     {# The list the press was made on: its topic's target
                        moves, and the page comes back to it (ADR 0025). #}
                     {% if recs.topic %}<input type="hidden" name="topic" value="{{ recs.topic }}">{% endif %}
+                    {# "solved" is not a verdict and is not taken on trust: a
+                       solve is read from the history (ADR 0026), so this
+                       goes to the same place as "Check what I solved"
+                       (formaction: this one button's own address). It is
+                       here because this is where people look for it: asked
+                       what they would do after solving one, three of 20
+                       strangers knew (the five-second test, 2026-12-30). #}
+                    <button type="submit" name="asked" value="solved" formaction="{{ url_for('resync', handle=handle) }}" aria-label="solved: {{ problem.name }}">solved</button>
                     <button type="submit" name="verdict" value="too_hard" aria-label="too hard: {{ problem.name }}">too hard</button>
                     <button type="submit" name="verdict" value="too_easy" aria-label="too easy: {{ problem.name }}">too easy</button>
                     <button type="submit" name="verdict" value="skip" aria-label="skip: {{ problem.name }}">skip</button>

@@ -16,10 +16,20 @@ const nbsp = ' '
 // How a pressed row says what was pressed -- the template's words.
 const MARKED = { too_hard: 'marked too hard', too_easy: 'marked too easy', skip: 'skipped' }
 
+// What came of pressing "solved" on a row, as the row says it: 'checking' while
+// Codeforces is asked, 'none' when it has no accepted submission, 'failed'
+// when it could not be asked, null otherwise. A solve that is found needs no
+// words: the row is ticked.
+const ASKED = {
+  checking: 'checking Codeforces…',
+  none: 'no accepted submission on Codeforces yet',
+  failed: 'could not check Codeforces just now; try again',
+}
+
 // One problem's row: the link, the "less evidence" note on a filled row,
 // then either how it was settled in the plan (ADR 0026) or the verdict
 // buttons as a real form, the rating and the chance.
-function ProblemRow({ problem, topic, urls, onPress }) {
+function ProblemRow({ problem, topic, urls, onPress, asked }) {
   const settled = problem.solved || problem.outcome
   return (
     // The id is where a press on this row comes back to (web.row_anchor),
@@ -27,7 +37,7 @@ function ProblemRow({ problem, topic, urls, onPress }) {
     <tr id={`p-${problem.id}`} className={settled ? 'settled' : undefined}>
       <td><div className="prob">
         {/* The rank as a square and the id, as in the template and on the
-            problem's flag in the field over the five. */}
+            problem's flag in the field under the five. */}
         <span className={problem.rank ? `sw rank-${problem.rank}` : 'sw'} aria-hidden="true" />
         <span className="pid">{problem.id}</span>
         <a href={problem.url}>{problem.name}</a>
@@ -56,11 +66,15 @@ function ProblemRow({ problem, topic, urls, onPress }) {
           <form className="verdict-form" method="post" action={urls.feedback} onSubmit={onPress}>
             <input type="hidden" name="problem" value={problem.id} />
             {topic && <input type="hidden" name="topic" value={topic} />}
+            {/* Not a verdict: it asks Codeforces, as "Check what I solved"
+                does (the template's note). */}
+            <button type="submit" name="asked" value="solved" formAction={urls.resync} aria-label={`solved: ${problem.name}`}>solved</button>
             <button type="submit" name="verdict" value="too_hard" aria-label={`too hard: ${problem.name}`}>too hard</button>
             <button type="submit" name="verdict" value="too_easy" aria-label={`too easy: ${problem.name}`}>too easy</button>
             <button type="submit" name="verdict" value="skip" aria-label={`skip: ${problem.name}`}>skip</button>
           </form>
         )}
+        {!settled && asked && <span className="thin-note">{ASKED[asked]}</span>}
       </div></td>
       <td className="num rating">{problem.rating}</td>
       <td className="num chance"><span>{problem.percent}%</span></td>
@@ -234,7 +248,7 @@ function Empty({ recs, dismissed, urls, onChoose, handle }) {
   )
 }
 
-export default function Recommendations({ handle, recs, dismissed, dismissalsKept, urls, busy, heading, onChoose, onPress, said = '', syncing = false, checking = false }) {
+export default function Recommendations({ handle, recs, dismissed, dismissalsKept, urls, busy, heading, onChoose, onPress, said = '', syncing = false, checking = false, asking = null }) {
   // The rows pressed in this list. "Put back" is offered only for hidden
   // problems beyond these, as in the template -- one skip used to offer
   // both it and the row's own undo. A pressed row since solved counts too:
@@ -248,7 +262,8 @@ export default function Recommendations({ handle, recs, dismissed, dismissalsKep
     // stylesheet dims it meanwhile. id="next" is where "put back" and "swap
     // the five" come back to (web.LIST_ANCHOR), as in the template.
     <section className="recs" id="next" aria-busy={busy}>
-      <h2 ref={heading} tabIndex={-1}>Next{recs.topic ? ` in ${recs.topic}` : ''}</h2>
+      {/* The same words as the template's: "five" only over five. */}
+      <h2 ref={heading} tabIndex={-1}>{recs.state === 'ok' && recs.problems.length === 5 ? 'Five problems' : 'Problems'} to solve next{recs.topic ? ` in ${recs.topic}` : ''}</h2>
       {/* What the last press did, read out by a screen reader (ADR 0030).
           The template draws it empty. */}
       <p className="sr-only" role="status">{said}</p>
@@ -262,6 +277,10 @@ export default function Recommendations({ handle, recs, dismissed, dismissalsKep
 
       {recs.state === 'ok' ? (
         <>
+          {/* What the big number is, before the numbers, as in the template. */}
+          {recs.source === 'topic' && (
+            <p className="meta recs-means">The % is your chance of solving it on the first try.</p>
+          )}
           <p className="meta recs-status">
             Aiming at {recs.target}% · {recs.plan.settled} of {recs.plan.size} done,{' '}
             {recs.plan.solved} solved · plan started{' '}
@@ -272,12 +291,13 @@ export default function Recommendations({ handle, recs, dismissed, dismissalsKep
               <tr>
                 <th>Problem</th>
                 <th className="num">Rating</th>
-                <th className="num">Chance</th>
+                <th className="num">{recs.source === 'topic' ? 'Your chance' : 'Chance'}</th>
               </tr>
             </thead>
             <tbody>
               {recs.problems.map((problem) => (
-                <ProblemRow key={problem.id} problem={problem} topic={recs.topic} urls={urls} onPress={onPress} />
+                <ProblemRow key={problem.id} problem={problem} topic={recs.topic} urls={urls} onPress={onPress}
+                            asked={asking && asking.id === problem.id ? asking.state : null} />
               ))}
             </tbody>
           </table>

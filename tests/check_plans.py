@@ -966,26 +966,41 @@ def the_five_come_first():
     assert "Rating is Codeforces’ own" in entities.unescape(after) and "Chance is yours" in after, \
         "the two column names are not explained under the table"
     assert "Chosen for you" not in text, "the old sentence above the table is back"
+    # What the big number is, before the first of them (2026-12-30).
+    means = text.index("The % is your chance of solving it on the first try.")
+    assert text.index('id="next"') < means < table, "the chance is explained only after the numbers"
+    assert '<th class="num">Your chance</th>' in text, "the column does not say whose chance it is"
 
 
-def on_a_phone_the_field_comes_after_the_five(css=None):
-    """Spec 7.1, rule 13: on a 375 x 812 phone the first of the five starts
-    in the top half. With the field above it, it started at 712 pixels
-    (measured 2026-12-06); the field alone is 313 tall. On a phone the field
-    now comes after the five (360 pixels with the re-sync line showing,
-    measured 2026-12-08). A browser test is what measures it; this keeps the
-    rules that do it from being lost."""
+def the_field_comes_after_the_five(css=None):
+    """The five come first, at every width. On a phone the field above them
+    put the first problem 712 pixels down (measured 2026-12-06; rule 13 of
+    spec 7.1). On a computer it made the page read as a profile: one of 20
+    strangers said it showed problems to do next (the five-second test,
+    2026-12-30). A browser is what measures it; this keeps the rules that do
+    it from being lost, or from going back to phones only."""
     import re
     css = css if css is not None else Path("static/style.css").read_text(encoding="utf-8")
     bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    narrow = bare.split("@media (max-width: 640px)", 1)[1].split("{", 1)[1].split("\n}\n", 1)[0]
-    rules = {" ".join(m.group(1).split()): m.group(2) for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", narrow)}
-    assert "display: flex" in rules.get(".tool:has(> .strip)", ""), "on a phone the page is not a column that can be put in order"
+    everywhere = re.sub(r"\n@media[^{]*\{.*?\n\}", "", bare, flags=re.S)
+    rules = {" ".join(m.group(1).split()): m.group(2) for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", everywhere)}
+    assert "display: flex" in rules.get(".tool:has(> .strip)", ""), "the page is not a column that can be put in order"
     assert "display: contents" in rules.get(".tool:has(> .strip) > #topic-island", ""), \
         "the island's wrapper keeps the five and the topics together, so the field cannot go between them"
-    assert "order: 1" in rules.get(".tool > .strip", ""), "on a phone the field is still above the five"
-    later = [sel for sel, body in rules.items() if "order: 2" in body]
+    assert "order: 1" in rules.get(".tool > .strip", ""), "the field is still above the five"
+    later = [sel for sel, body in rules.items() if re.search(r"(?<![a-z-])order: 2;", body)]
     assert later and ".tool:has(> .strip) > #topic-island ~ *" in later[0], "what follows the five is not kept after the field"
+    assert "font-size: var(--text-head)" in rules.get(".tool.results > h1", ""), "the handle is larger than the five's heading"
+
+
+def the_heading_says_what_the_five_are():
+    """"Next" alone told strangers nothing. "Five" is said only over five."""
+    html = page()
+    section = html[html.index('id="next"'):]
+    heading = section[section.index("<h2>"):section.index("</h2>")]
+    assert heading == "<h2>Five problems to solve next", heading
+    source = Path("templates/results.html").read_text(encoding="utf-8")
+    assert "recs.problems | length == 5 %}Five problems{% else %}Problems{% endif %} to solve next" in source
 
 
 def every_button_names_its_problem():
@@ -997,11 +1012,15 @@ def every_button_names_its_problem():
     first = ids()
     press(first[0], "skip")
     text = page()
-    for verdict in ("too hard", "too easy", "skip"):
+    for verdict in ("solved", "too hard", "too easy", "skip"):
         labels = re.findall(rf'aria-label="{verdict}: ([^"]+)">{verdict}</button>', text)
         assert len(labels) == 4, (verdict, labels)
     undo = re.findall(r'aria-label="undo: ([^"]+)">undo</button>', text)
     assert len(undo) == 1, undo
+    # "solved" is looked up, not taken on trust: its own address is the one
+    # "Check what I solved" goes to, and it is no verdict.
+    solved = re.findall(r'<button type="submit" name="asked" value="solved" formaction="([^"]+)"', text)
+    assert len(solved) == 4 and set(solved) == {re.search(r'<form class="resync" method="post" action="([^"]+)"', text).group(1)}, solved
     # A row's name is the link after its id (the ridge's rows, 2026-11-07:
     # a square, the id, then the name).
     names = [entities.unescape(n) for n in re.findall(r'<span class="pid">[^<]*</span>\s*<a href="[^"]+">([^<]+)</a>', text)]
@@ -1275,7 +1294,8 @@ check("the hidden attribute beats every class", the_hidden_attribute_beats_every
 
 print("\nthe review of 2026-09-28")
 check("the five come first, and the notes after them", the_five_come_first)
-check("on a phone the field comes after the five (rule 13)", on_a_phone_the_field_comes_after_the_five)
+check("the field comes after the five, at every width", the_field_comes_after_the_five)
+check("the heading says what the five are", the_heading_says_what_the_five_are)
 check("every button names its problem", every_button_names_its_problem)
 check("put back is not a second undo", put_back_is_not_a_second_undo)
 check("what is kept but not read every visit is folded", what_is_kept_but_not_read_every_visit_is_folded)
@@ -1418,7 +1438,7 @@ def the_results_page_is_the_ridge_on_white():
 
 
 def the_field_over_the_five_has_what_it_needs():
-    """static/strip.js draws the landing page's field over the five. The page
+    """static/strip.js draws the landing page's field under the five. The page
     hands it the curve, the band, the ranks and the field file, read where
     the landing page reads them; the figure starts hidden, so a page without
     script never shows an empty frame; and there is no strip where there
@@ -1508,7 +1528,7 @@ def a_row_and_its_flag_light_each_other(css=None, script=None):
 
 print("\nthe ridge on white")
 check("the results page is the ridge on white", the_results_page_is_the_ridge_on_white)
-check("the field over the five has what it needs", the_field_over_the_five_has_what_it_needs)
+check("the field under the five has what it needs", the_field_over_the_five_has_what_it_needs)
 check("the five sit in one frame", the_five_sit_in_one_frame)
 check("the column is centred and the head stands over it", the_column_is_centred_and_the_head_stands_over_it)
 check("a row and its flag light each other", a_row_and_its_flag_light_each_other)

@@ -1060,7 +1060,7 @@ def results(handle):
 
 
 def strip_data(recs):
-    """What static/strip.js needs to draw the field over the five: the landing
+    """What static/strip.js needs to draw the field under the five: the landing
     page's field, still, with this visitor's own five standing in it (ADR
     0031, the tool pages). The curve, the band and the ranks come from where
     web.landing reads them, so the two pages draw one picture. The five, the
@@ -1251,14 +1251,16 @@ def resync(handle):
     #     one: the answer says so and nothing is queued. A press is never
     #     held back: somebody who presses has decided, and presses are rare.
     #     The limit is for the script, which would otherwise ask on every
-    #     return to the tab.
+    #     return to the tab. "solved" on a row is a press too: the script
+    #     sends it as data and says so (`asked`), and it is not held back.
     #   - It answers with where to watch the sync (sync_status, as data),
     #     so the page can ask until it is done and then redraw the five in
     #     place.
     if wants_data():
         conn = get_db()
         recent = db.recent_job(conn, "sync", handle, db.utc_ago(AUTO_CHECK_SECONDS))
-        if recent is not None and recent["state"] not in ("pending", "running"):
+        pressed = request.form.get("asked") == "solved"
+        if not pressed and recent is not None and recent["state"] not in ("pending", "running"):
             return jsonify({"started": False, "reason": "checked in the last minute"})
         # Already running -- arriving on an old page, a press, another
         # visitor on the same handle: start_sync hands back that job, and the
@@ -1969,7 +1971,7 @@ def recommendation_view(conn, user, topic=None):
                 "probability": row["probability"],
                 # The rank its rating falls in, which names the colour of the
                 # square beside it, and its contest, which says how far back
-                # it stands in the field over the five (static/strip.js).
+                # it stands in the field under the five (static/strip.js).
                 "rank": rarity(row["rating"])[0] if row["rating"] is not None else None,
                 "contest": row["contest_id"],
                 "url": (

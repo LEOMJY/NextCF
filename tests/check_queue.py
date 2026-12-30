@@ -478,6 +478,11 @@ def the_pages_own_check_waits_a_minute():
     assert client.post("/results/flicks_tabs/sync").status_code == 302
     assert active_job_for("flicks_tabs") is not None, "a press was held back by the minute"
 
+    # Nor is "solved" on a row, which the page's script sends as data.
+    end("done")
+    pressed = client.post("/results/flicks_tabs/sync", data={"asked": "solved"}, headers={"Accept": "application/json"})
+    assert pressed.get_json()["started"] is True and active_job_for("flicks_tabs") is not None, "\"solved\" was held back"
+
     # A failed sync holds the check back too: with Codeforces down, every
     # return to the tab would otherwise queue one more that fails.
     end("failed")

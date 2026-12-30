@@ -7696,3 +7696,42 @@ asked, so it is not a count, but §7.1 of the spec is about exactly that.
 - 15 of the 47 runs end right after the first picture, before a word was
   typed, though seven of those look like people who then started again.
 - 20 people came from one post on one site, on one night.
+
+## 2026-12-30, night — Changing the pages for what the test found
+
+Seven changes, one for each thing people missed; the reasons are in the
+amendments to ADR 0031 and ADR 0026. They are inferred from the answers, not
+proven: only new people can say whether they were the right reasons.
+
+On the landing page the handle field's example is "your handle", and the
+sentence above it starts with what to do. On the results page the five come
+before the field, under "Five problems to solve next"; the handle is smaller;
+the chance is explained above the numbers; and every row has "solved".
+
+**The fix for the worst answer already existed.** On a phone the five had
+come first since 2026-12-08, because rule 13 is measured on a phone. The
+brief's rule 25 says "the five come first" and only then gives the phone as
+the measurement. The rule was read as its measurement, and the computer,
+where 19 of the 20 took the test, kept the old order.
+
+**"solved" first looked like a small button and was not.** The page has a
+check of its own that starts when the visitor comes back to the tab, which is
+exactly when they would press it. So a press has to join a check that is
+already running, start its own if that one was held back by the
+once-a-minute limit, and say something when nothing is found. Each of those
+is a test.
+
+### How it was checked
+
+577 checks passed, and four were skipped that need the full dataset. In a
+browser at 2000, 1366, 390, 375, 360 and 320 pixels nothing scrolls sideways,
+and on a 375 by 812 phone the first problem starts at 341, inside the top
+half. Three things were found by looking and
+fixed: the new sentence ran to a fourth line, "Your chance" squeezed the
+problems' names on a phone, and the four buttons ran off a 320-pixel screen.
+One list is over the line: with a long topic name the first problem starts at
+414 on a phone, and half of an 812-pixel screen is 406. "solved" was pressed in the browser for the case where nothing is found;
+the tick is covered by tests only.
+
+Not deployed. The first round is open until 2027-01-05, and its pictures, in
+`static/five/`, stay the old pages until then.

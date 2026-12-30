@@ -24,7 +24,11 @@
      maxlength is 100, not 24, although no handle is longer than 24. A
      browser cuts a PASTE to maxlength before anything is sent, so at 24 a
      pasted profile address arrived as "https://codeforces.com/p" and
-     web.handle_from_input never saw the handle in it. #}
+     web.handle_from_input never saw the handle in it.
+
+     The placeholder was "tourist", the best-known handle on Codeforces: in
+     the five-second test (2026-12-30) eight of 20 strangers remembered that
+     name, and few what the page was for. It says whose handle goes here. #}
   <input
     type="text"
     id="handle"
@@ -33,7 +37,7 @@
     maxlength="100"
     autocomplete="off"
     spellcheck="false"
-    placeholder="tourist"
+    placeholder="your handle"
     value="{{ handle or '' }}">
   {# The button says what the site calls this action. "Find my five" on
      every page since the tool pages were redrawn in the ridge (2026-11-08);

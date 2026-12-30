@@ -367,6 +367,37 @@ before and after and compared. What did change:
   meant to override, and did nothing.
 - The landing page's head is filled with the yellow the page already is.
 
+## Amendment, 2026-12-30: what 20 strangers could not see
+
+The five-second test owed below was run, and no question passed
+(`docs/five-second-test.md`; devlog, 2026-12-30). The ridge stays. What
+changes is order and words, each for one answer that was missed:
+
+- **On the results page the five come first at every width**, and the field
+  comes after them, as it already did on a phone. With the handle in the
+  largest type and the field under it, 12 of 20 took the page for their own
+  statistics; one saw problems to do next. The handle steps down to the head
+  size, and the panel's heading, "Next", becomes the landing page's own
+  "Five problems to solve next".
+- **The chance is explained before the numbers**, in one sentence, and its
+  column is "Your chance". Two of 20 knew what it was. The rating-only
+  model's column stays "Chance", because that number is not about the person.
+- **The handle field's example is "your handle", not "tourist"**: the
+  author's change. Eight of 20 remembered the best-known name on Codeforces.
+- **The landing page's sentence begins with what to do** ("Type your
+  Codeforces handle") and says the five are picked for the reader. Its second
+  half is "hard but doable" for "hard enough to teach you something", so that
+  it keeps to three lines.
+- **Each row has a "solved" button** (ADR 0026, amendment of this date).
+
+The cost: a results page that opens on a table rather than on a picture, and
+on a small screen a row and its flag are no longer in view together.
+
+Left alone: the field on the landing page, which seven of 20 remembered and
+which may be part of why the site was taken for a rating tool; and the words
+"too hard", which 14 of 20 found, eight of them slowly. Both are looked at
+again when the changed pages have been put to new people.
+
 ## Alternatives
 
 **B, the stair.** A rank colour always sat on bone there, so none was ever

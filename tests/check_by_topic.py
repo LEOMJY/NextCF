@@ -183,7 +183,7 @@ def a_topic_list_holds_only_that_topic():
     assert len(ids) == 5, ids
     assert all("dp" in tags_of(pid) for pid in ids), [(pid, tags_of(pid)) for pid in ids]
     text = " ".join(html.split())
-    assert "Next in dp" in text and "All topics" in text, "the page does not say which list this is"
+    assert "problems to solve next in dp" in text.lower() and "All topics" in text, "the page does not say which list this is"
 
 
 def an_unknown_topic_is_a_404():

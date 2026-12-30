@@ -219,6 +219,21 @@ The rules for counting do not change: a question passes when every person
 gets it right, and one miss is enough to change the page and ask that
 question again of somebody new.
 
+## The second round -- added 2026-12-30, before it is run
+
+The first round (devlog, 2026-12-30) failed every question, so both pages
+were changed, and the changed pages are put to **new** people: nobody from
+the first round, for whom the last question, "have you seen this before", is
+the check. It starts after the first round has closed on 2027-01-05, with
+pictures of the changed pages. The questions, the five seconds and the
+counting stay as they are. One rule has to follow the page:
+
+- **T2** is right also when they press "solved" on the problem's row. The
+  button did not exist in the first round.
+
+The first round's shares are what the second is compared with: L1 25%, L2
+35%, R1 5%, R2 10%, T1 30%, T2 15%, of 20 people.
+
 ## Answer sheet
 
 Mark each scored answer R (right), H (half) or W (wrong), next to their own

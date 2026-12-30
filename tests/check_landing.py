@@ -205,6 +205,16 @@ def the_axis_is_the_ranks_end_to_end():
     assert 'slider.setAttribute("aria-valuetext", rating);' in SCRIPT, "the slider's spoken rating never changes"
 
 
+def the_field_says_whose_handle():
+    """The placeholder was "tourist", and eight of 20 strangers remembered
+    that name rather than the page (the five-second test, 2026-12-30)."""
+    html = landing()
+    assert 'placeholder="your handle"' in html, "the field does not say whose handle goes in it"
+    assert "tourist" not in html, "somebody else's handle is on the landing page"
+    assert "Type your Codeforces handle and get five problems picked for you, " \
+           "each with your chance of solving it on the first try." in words(html), "the sentence is not the one that says what to do"
+
+
 # ------------------------------------------------------------ the numbers
 def every_number_is_the_codes():
     html = words(landing())
@@ -603,6 +613,7 @@ check("the sample pack is a real plan", the_sample_pack_is_a_real_plan)
 check("the axis is the ranks, end to end", the_axis_is_the_ranks_end_to_end)
 
 print("\nthe numbers")
+check("the field says whose handle goes in it", the_field_says_whose_handle)
 check("every number is the code's", every_number_is_the_codes)
 check("the training count is the model's own", the_training_count_is_the_models_own)
 check("the count of problems is the field's own", the_count_of_problems_is_the_fields_own)

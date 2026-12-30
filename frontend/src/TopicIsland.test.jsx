@@ -64,10 +64,30 @@ function answering(body, ok = true) {
 }
 
 describe('the topic chart', () => {
+  it('says what the big number is before the first one', () => {
+    const { container } = drawn(initial.recs)
+    const text = container.querySelector('.recs').textContent
+    expect(text.indexOf('The % is your chance of solving it on the first try.')).toBeGreaterThan(-1)
+    expect(text.indexOf('The % is your chance')).toBeLessThan(text.indexOf('50%'))
+    expect(screen.getByRole('columnheader', { name: 'Your chance' })).toBeTruthy()
+    cleanup()
+    // The rating-only model's number is about a rating, not about them.
+    drawn(recs(null, [problem('1A', 'Overall One')], { source: 'rating', centre: 1500, event: 'first_try' }))
+    expect(screen.queryByText(/^The % is your chance/)).toBeNull()
+    expect(screen.getByRole('columnheader', { name: 'Chance' })).toBeTruthy()
+  })
+
+  // The template's heading, word for word: "five" only over five.
+  it('counts five in the heading only when there are five', () => {
+    const five = ['1A', '1B', '1C', '1D', '1E'].map((id) => problem(id, `Name ${id}`))
+    render(<TopicIsland initial={{ ...initial, recs: recs(null, five) }} fetchImpl={answering({})} navigate={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: 'Five problems to solve next' })).toBeTruthy()
+  })
+
   it('draws what the page drew', () => {
     render(<TopicIsland initial={initial} fetchImpl={answering({})} navigate={vi.fn()} />)
     expect(screen.getByText('Overall One')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Next' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Problems to solve next' })).toBeTruthy()
     // Every topic is a real link, practised or not.
     expect(screen.getByRole('link', { name: 'dp' }).getAttribute('href')).toBe('/results/somebody?topic=dp')
     expect(screen.getByRole('link', { name: 'fft' }).getAttribute('href')).toBe('/results/somebody?topic=fft')
@@ -96,7 +116,7 @@ describe('the topic chart', () => {
     await screen.findByText('A DP Problem')
     expect(fetchImpl).toHaveBeenCalledWith('/results/somebody/recommendations?topic=dp', expect.anything())
     expect(push).toHaveBeenCalledWith({ topic: 'dp' }, '', '/results/somebody?topic=dp')
-    expect(screen.getByRole('heading', { name: 'Next in dp' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Problems to solve next in dp' })).toBeTruthy()
     expect(screen.queryByText('Overall One')).toBeNull()
     push.mockRestore()
   })
@@ -449,6 +469,90 @@ describe("the page's own check", () => {
     expect(screen.queryByText('✓ solved')).toBeNull()
   })
 
+  // "solved" on a row (2026-12-30): not taken on trust, looked up.
+  const pressSolved = (name = 'Overall One') => fireEvent.click(screen.getByRole('button', { name: `solved: ${name}` }))
+  const unsolved = { ...answers, '/results/somebody/recommendations': { recs: initial.recs, dismissed: 0 } }
+
+  it('"solved" asks Codeforces at once, and ticks the row', async () => {
+    const fetchImpl = mount({ clock: { at: 0 } })
+    const button = screen.getByRole('button', { name: 'solved: Overall One' })
+    button.focus()
+    pressSolved()
+    expect(screen.getByText('checking Codeforces…')).toBeTruthy()
+    await waitFor(() => expect(screen.getByText('✓ solved')).toBeTruthy())
+    expect(screen.queryByText('checking Codeforces…')).toBeNull()
+    const [url, options] = fetchImpl.mock.calls[0]
+    expect(url).toBe('/results/somebody/sync')
+    // Says a person asked: the server holds back only the page's own check.
+    expect(options.body.get('asked')).toBe('solved')
+    // The button is gone; the keyboard is on the row it was in.
+    await waitFor(() => expect(document.activeElement.textContent).toBe('Overall One'))
+  })
+
+  it('"solved" says so when Codeforces has no accepted submission', async () => {
+    mount({ clock: { at: 0 }, table: unsolved })
+    pressSolved()
+    await waitFor(() => expect(screen.getByText('no accepted submission on Codeforces yet')).toBeTruthy())
+    expect(screen.queryByText('✓ solved')).toBeNull()
+    expect(screen.getByText('Overall One: no accepted submission on Codeforces yet.')).toBeTruthy()
+  })
+
+  it('"solved" says so when Codeforces could not be asked, and can be pressed again', async () => {
+    const fetchImpl = mount({ clock: { at: 0 }, table: { ...answers, '/progress/9/status': { state: 'failed', poll_in: 0 } } })
+    pressSolved()
+    await waitFor(() => expect(screen.getByText('could not check Codeforces just now; try again')).toBeTruthy())
+    const before = fetchImpl.mock.calls.length
+    pressSolved()
+    expect(fetchImpl.mock.calls.length).toBe(before + 1)
+  })
+
+  it('"solved" during the page\'s own check shares it rather than starting a second', async () => {
+    const clock = { at: 0 }
+    let release
+    const fetchImpl = mount({ clock, table: unsolved, wait: () => new Promise((resolve) => { release = resolve }) })
+    clock.at = 61000
+    returnToTab()
+    await waitFor(() => expect(release).toBeTruthy())
+    pressSolved()
+    release()
+    await waitFor(() => expect(screen.getByText('no accepted submission on Codeforces yet')).toBeTruthy())
+    expect(fetchImpl.mock.calls.filter(([url]) => url === '/results/somebody/sync').length).toBe(1)
+  })
+
+  it('"solved" asks for itself when the page\'s own check was held back', async () => {
+    const clock = { at: 0 }
+    let first = true
+    let letGo
+    const table = routes(unsolved)
+    const fetchImpl = vi.fn(async (url, options) => {
+      if (url === '/results/somebody/sync' && first) {
+        first = false
+        await new Promise((resolve) => { letGo = resolve })
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ started: false }) }
+      }
+      return table(url, options)
+    })
+    render(<TopicIsland initial={{ ...initial, check_every: 60 }} fetchImpl={fetchImpl} navigate={vi.fn()}
+                        now={() => clock.at} wait={() => Promise.resolve()} />)
+    clock.at = 61000
+    returnToTab()
+    pressSolved()
+    letGo()
+    await waitFor(() => expect(screen.getByText('no accepted submission on Codeforces yet')).toBeTruthy())
+    expect(table.mock.calls[0][1].body.get('asked')).toBe('solved')
+  })
+
+  it('leaves "solved" to the browser while a sync was running when the page was drawn', () => {
+    const fetchImpl = mount({ clock: { at: 0 }, syncing: true })
+    const button = screen.getByRole('button', { name: 'solved: Overall One' })
+    expect(button.getAttribute('formaction')).toBe('/results/somebody/sync')
+    // True: nothing called preventDefault. (jsdom then has no page to go to.)
+    const event = new Event('submit', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'submitter', { value: button })
+    expect(button.form.dispatchEvent(event)).toBe(true)
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+
   it('says beside the button that it is checking, while it is', async () => {
     const clock = { at: 0 }
     let release
@@ -554,7 +658,7 @@ describe('a press without a reload', () => {
     expect(sent(fetchImpl).address).toBe('/results/somebody/undo')
     expect(sent(fetchImpl).fields).toEqual({ problem: '1A' })
     expect(container.querySelector('.recs [role="status"]').textContent).toBe('Pressed One: back in the plan.')
-    await waitFor(() => expect(document.activeElement.getAttribute('aria-label')).toBe('too hard: Pressed One'))
+    await waitFor(() => expect(document.activeElement.getAttribute('aria-label')).toBe('solved: Pressed One'))
   })
 
   it('a press on a topic list names the list it was made on', async () => {
@@ -574,7 +678,7 @@ describe('a press without a reload', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: /Put back/ })).toBeNull())
     expect(sent(fetchImpl).address).toBe('/results/somebody/restore')
     expect(container.querySelector('.recs [role="status"]').textContent).toBe('The problems you hid are back.')
-    await waitFor(() => expect(document.activeElement.textContent).toBe('Next'))
+    await waitFor(() => expect(document.activeElement.textContent).toBe('Problems to solve next'))
   })
 
   it('anything but the five coming back sends the form the ordinary way, with the button pressed', async () => {

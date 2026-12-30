@@ -1,4 +1,4 @@
-/* NextCF -- the field over the five, on the results page (ADR 0031, the tool
+/* NextCF -- the field under the five, on the results page (ADR 0031, the tool
  * pages, amended 2026-11-07).
  *
  * The landing page's field, drawn once and still: every rated problem a dot

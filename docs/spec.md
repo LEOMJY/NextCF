@@ -901,7 +901,8 @@ solution, and hollow with a grey word for a submission never judged as a
 solution (did not compile, skipped, still waiting). The same night,
 rule 13 was found failing on a phone (the first of the five at 712 pixels,
 the field above it 313 tall) and fixed: on a screen up to 640 pixels wide
-the field comes after the five.
+the field comes after the five. *2026-12-30:* it does at every width, after
+strangers took the results page for a profile (ADR 0031, amended).
 
 Because every value is a token in one file, changing type, colour and
 spacing later is a one-file change. Layout can change too, at any point. It
@@ -1476,8 +1477,11 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   The first post went up the same day, so answers count until 2027-01-05.
   *12-30:* 20 strangers finished it in one night and **no question passes**.
   The results page is read as a profile, not as five problems to do (1 of
-  20 right); the landing page's purpose is caught by 5 of 20. What to change
-  is not chosen yet; whatever changes is asked again of new people.
+  20 right); the landing page's purpose is caught by 5 of 20. The same day
+  both pages were changed for it (amendments of that date to ADR 0031 and
+  ADR 0026): the five first at every width, the chance explained above them,
+  "solved" on every row, and "your handle" where "tourist" stood. Still
+  owed: the changed pages in front of new people, after 2027-01-05.
 - **Should the results page ask Codeforces by itself?** Raised 2026-10-11,
   when the author looked for a "solved" button and found none. Solved is
   read from the history (ADR 0026) and a history counts as fresh for ten

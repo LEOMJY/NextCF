@@ -171,3 +171,28 @@ Tried first and dropped: a mark in the address (`#typed` on the redirect
 from the form). A handle with no data goes through `/progress`, and
 Chromium's meta refresh on an address with a fragment never reloads the
 page, so the visitor would have waited there for ever (devlog, 2026-09-28).
+
+## Amendment — 2026-12-30: "solved" on every row
+
+Asked what they would do on the page after solving a problem, three of 20
+strangers knew (devlog, 2026-12-30). Four would have pressed "too easy" and
+four "skip", because the row offered nothing nearer, and both of those say
+something false about the problem.
+
+So each row has a "solved" button. **It is still not self-reporting.** It
+asks Codeforces for the history again, as "Check what I solved" does, and the
+row is ticked if the history says so. If not, the row says "no accepted
+submission on Codeforces yet". Without script it is the same request as that
+button, and the page reloads. Being a press, it is not held to the page's own
+limit of once a minute (ADR 0018, amended 2026-10-15); if the page's own
+check is already running, the press waits for that one's answer.
+
+Not chosen:
+
+- **Taking the press as the answer.** One request fewer and instant, but a
+  wrong press would put a solve in the plan that the model never sees.
+- **A sentence saying solves are found by themselves.** They are, but people
+  were looking for something to press.
+
+"Check what I solved" stays under the five for now. The two overlap; whether
+both are needed is a question for the next round of the test.
