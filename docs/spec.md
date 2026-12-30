@@ -1214,6 +1214,8 @@ v1.0 is done when all three hold:
    predict.
 2. At least **50 people who are not the author** have used it, and at least
    **20 have returned** after their first visit.
+   *2026-12-30, the first count with strangers in it:* 19 have looked a
+   handle up, 0 have returned; nearly all had arrived within the day.
 3. It is live at a URL and stays up.
 
 ### Stretch goals

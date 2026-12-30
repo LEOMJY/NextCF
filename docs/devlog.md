@@ -7735,3 +7735,42 @@ the tick is covered by tests only.
 
 Not deployed. The first round is open until 2027-01-05, and its pictures, in
 `static/five/`, stay the old pages until then.
+
+## 2026-12-30 — The first strangers to use the site itself
+
+The test page's last screen links to the real site. `python db.py` on the
+server, about 08:00 UTC, the author excluded:
+
+| | |
+|---|---|
+| people, by cookie | 38 |
+| of them, looked a handle up | 19 |
+| handles looked up | 17 |
+| came back on another day | 0 |
+| came from the test's link | 24, of whom 17 looked a handle up |
+| came with no tag | 14, of whom 2 did |
+| problems shown | 150, in 30 lists of five |
+| of those, tried afterwards | 4: two accepted first time, two not |
+
+What it says and what it does not:
+
+- **People who reach the site use it.** 17 of 24 typed a handle, on the old
+  pages, straight after a test that showed those pages explain themselves
+  badly. Getting people to start is not the weak point.
+- **They press buttons more than they solve.** A handle has one running
+  overall five at a time, so 30 lists for 17 handles means at least 13 were
+  finished with and replaced. There are 52 "too hard", "too easy" and "skip"
+  answers on record, at most five of them the author's. Whether that is
+  curiosity, the wrong difficulty, or "too easy" pressed to mean "solved it"
+  (four people in the test said they would) needs the split by reason, which
+  the report does not print.
+- **Nobody came back, and it is too early to say so.** A return means another
+  UTC day, and nearly everybody here arrived within the last one. The same
+  goes for the four tried: a history is fetched again after 20 hours or on
+  a return, so a problem solved this morning is not in the count yet.
+- **The chances cannot be judged on four attempts.** Two of four is what
+  "about 50%" would give, and so is almost anything else.
+- The 14 without a tag are not explained. Two looked a handle up; the rest may
+  be people, link previews or crawlers, and the record cannot tell them apart.
+
+Against section 9: 19 of the 50 who have used it, 0 of the 20 who returned.
