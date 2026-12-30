@@ -7757,13 +7757,21 @@ What it says and what it does not:
 - **People who reach the site use it.** 17 of 24 typed a handle, on the old
   pages, straight after a test that showed those pages explain themselves
   badly. Getting people to start is not the weak point.
-- **They press buttons more than they solve.** A handle has one running
-  overall five at a time, so 30 lists for 17 handles means at least 13 were
-  finished with and replaced. There are 52 "too hard", "too easy" and "skip"
-  answers on record, at most five of them the author's. Whether that is
-  curiosity, the wrong difficulty, or "too easy" pressed to mean "solved it"
-  (four people in the test said they would) needs the split by reason, which
-  the report does not print.
+- **One person pressed nearly all the buttons.** 30 lists for 17 handles and
+  52 answers on record first read here as "people press buttons more than they
+  solve". The split, asked for an hour later, says otherwise: 50 "too hard"
+  from one handle, 2 "too easy" from another, no "skip". All 13 lists that
+  were finished belong to one handle, and the other 19 are still on their
+  first five. 50 is also the most answers kept for a handle (ADR 0021), so
+  the real number is probably higher; 13 lists hold 65 problems. **Most
+  people looked at five problems and pressed nothing.** Totals without the
+  number of people behind them were the mistake.
+- **"Too hard" thirteen times runs out of road at the fourth.** By the
+  staircase (ADR 0027) an all-"too hard" list moves the target from 50% to
+  52.5, 56.3, 61.9 and then 65, where it stops. If that is what this person
+  pressed, the last nine lists were all aimed at the same 65%. The page does
+  say so, under the list. Whether they were clicking to see what happens or
+  could not find a problem easy enough needs the times and ratings.
 - **Nobody came back, and it is too early to say so.** A return means another
   UTC day, and nearly everybody here arrived within the last one. The same
   goes for the four tried: a history is fetched again after 20 hours or on
