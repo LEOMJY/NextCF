@@ -7768,10 +7768,14 @@ What it says and what it does not:
   number of people behind them were the mistake.
 - **"Too hard" thirteen times runs out of road at the fourth.** By the
   staircase (ADR 0027) an all-"too hard" list moves the target from 50% to
-  52.5, 56.3, 61.9 and then 65, where it stops. If that is what this person
-  pressed, the last nine lists were all aimed at the same 65%. The page does
-  say so, under the list. Whether they were clicking to see what happens or
-  could not find a problem easy enough needs the times and ratings.
+  52.5, 56.3, 61.9 and then 65, where it stops. The stored lists show exactly
+  that: 50, 52.5, 56.3, 61.9, then nine at 65.
+- **It was clicking, not difficulty.** The first list was open for eleven
+  minutes; the next twelve went by in under three, 9 to 18 seconds each,
+  which is about the time it takes to press six buttons and not enough to
+  read one problem. The handle is rated 3160, far outside the 1000 to 1999
+  the model learned from, and may not even be the visitor's own. Nothing is
+  changed because of it.
 - **Nobody came back, and it is too early to say so.** A return means another
   UTC day, and nearly everybody here arrived within the last one. The same
   goes for the four tried: a history is fetched again after 20 hours or on
