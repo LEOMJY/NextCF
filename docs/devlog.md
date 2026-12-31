@@ -7847,3 +7847,32 @@ Four more complain about the test (five seconds is too short), not the site.
 Nobody was asked for an opinion, so 10 of 65 is not a rate of dislike. The
 larger number is still the quiet one: 33 of the 43 who finished could not say
 what the site does.
+
+**The tick works with a real account.** The author solved 2278A from their own
+five and the live page shows it as solved, "1 of 5 done, 1 solved". The plan
+was 23 hours old, so it also survived the deploy.
+
+The same page shows a list that is hard to believe: problems rated 800, 1700,
+800, 1500 and 2200, all between 48% and 52%, for somebody computed at 1383.
+What people did on them, from the dataset, with a shown rating of 1183 to 1583
+at their first attempt:
+
+| Problem | Rating | People | First try accepted | Ever solved | First tried in practice |
+|---|---|---|---|---|---|
+| 2278A | 800 | 432 | 60% | 97% | 17% |
+| 2227C | 800 | 495 | 64% | 99% | 30% |
+| 2195E | 1500 | 373 | 53% | 99% | 45% |
+| 2277D1 | 1700 | 116 | 61% | 93% | 50% |
+| 1156E | 2200 | 28 | 68% | 100% | 100% |
+
+- **The two 800s are real.** About four in ten people at this level get the
+  first submission wrong and then solve it. First-try chance and rating measure
+  different things.
+- **The 2200 is the known weakness, ADR 0023's last fifth.** Few people near
+  this rating tried it, none of them during a contest: they picked it, and
+  people pick what they can do. Their 68% says little about somebody who was
+  handed it.
+
+Nothing changed. The page gives a visitor no way to tell these two cases
+apart, which may be one reason people look at the five and leave. That is a
+guess from one list, to be checked against what visitors do.
