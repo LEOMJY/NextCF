@@ -1023,7 +1023,7 @@ def every_button_names_its_problem():
     assert len(solved) == 4 and set(solved) == {re.search(r'<form class="resync" method="post" action="([^"]+)"', text).group(1)}, solved
     # A row's name is the link after its id (the ridge's rows, 2026-11-07:
     # a square, the id, then the name).
-    names = [entities.unescape(n) for n in re.findall(r'<span class="pid">[^<]*</span>\s*<a href="[^"]+">([^<]+)</a>', text)]
+    names = [entities.unescape(n) for n in re.findall(r'<span class="pid">[^<]*</span>\s*<a href="[^"]+" target="_blank" rel="noopener">([^<]+)<', text)]
     assert entities.unescape(undo[0]) in names, (undo, names)
 
 

@@ -77,6 +77,13 @@ describe('the topic chart', () => {
     expect(screen.getByRole('columnheader', { name: 'Chance' })).toBeTruthy()
   })
 
+  it('opens a problem in a tab of its own, and says so', () => {
+    drawn(recs(null, [problem('1A', 'Overall One')]))
+    const link = screen.getByRole('link', { name: /^Overall One ?\(opens in a new tab\)$/ })
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener')
+  })
+
   // The template's heading, word for word: "five" only over five.
   it('counts five in the heading only when there are five', () => {
     const five = ['1A', '1B', '1C', '1D', '1E'].map((id) => problem(id, `Name ${id}`))
@@ -486,7 +493,7 @@ describe("the page's own check", () => {
     // Says a person asked: the server holds back only the page's own check.
     expect(options.body.get('asked')).toBe('solved')
     // The button is gone; the keyboard is on the row it was in.
-    await waitFor(() => expect(document.activeElement.textContent).toBe('Overall One'))
+    await waitFor(() => expect(document.activeElement.textContent).toMatch(/^Overall One/))
   })
 
   it('"solved" says so when Codeforces has no accepted submission', async () => {

@@ -170,7 +170,7 @@
         </h2>
         <ol id="five">
           {% for problem in five %}
-            <li><a class="rank-{{ problem.rank }}" href="{{ problem.url }}"><span class="sw"></span><span class="id">{{ problem.id }}</span><span class="name">{{ problem.name }}</span><span class="rt">{{ problem.rating }}</span><b class="ch">{{ problem.percent }}%</b></a></li>
+            <li><a class="rank-{{ problem.rank }}" href="{{ problem.url }}" target="_blank" rel="noopener"><span class="sw"></span><span class="id">{{ problem.id }}</span><span class="name">{{ problem.name }}</span><span class="rt">{{ problem.rating }}</span><b class="ch">{{ problem.percent }}%</b><span class="sr-only"> (opens in a new tab)</span></a></li>
           {% endfor %}
         </ol>
       </section>

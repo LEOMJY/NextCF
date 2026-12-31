@@ -40,7 +40,12 @@ function ProblemRow({ problem, topic, urls, onPress, asked }) {
             problem's flag in the field under the five. */}
         <span className={problem.rank ? `sw rank-${problem.rank}` : 'sw'} aria-hidden="true" />
         <span className="pid">{problem.id}</span>
-        <a href={problem.url}>{problem.name}</a>
+        {/* In a tab of its own, as in the template: the list has to still be
+            there when the problem is done. Said aloud, because a screen
+            reader's user cannot see that a tab opened. */}
+        <a href={problem.url} target="_blank" rel="noopener">
+          {problem.name}<span className="sr-only"> (opens in a new tab)</span>
+        </a>
         {problem.thin && (
           <span className="thin-note">
             few people near your rating have tried this one, so its chance rests on less evidence

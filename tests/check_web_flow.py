@@ -6,6 +6,7 @@ Codeforces. The real sync is checked by running it for real.
 """
 
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -238,6 +239,8 @@ def results_page_reads_the_database():
     assert response.status_code == 200, response.status_code
     assert "Watermelon" in html and "Two Buttons" in html, "the problems are missing"
     assert "codeforces.com/contest/1234/problem/A" in html, "the problem link is wrong"
+    for link in re.findall(r'<a [^>]*href="https://codeforces\.com/[^>]*>', html):
+        assert 'target="_blank"' in link and 'rel="noopener"' in link, f"{link} would replace the list"
     assert "Being judged" in html, "an unjudged submission should say it is being judged"
     assert "last synced" in html
 

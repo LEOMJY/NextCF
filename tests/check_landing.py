@@ -140,8 +140,9 @@ def a_rating_is_read_as_the_rank_it_would_be():
 
 def the_five_rows_are_the_sample_pack():
     rows = re.findall(
-        r'<li><a class="rank-(\w+)" href="([^"]+)"><span class="sw"></span><span class="id">([^<]+)</span>'
-        r'<span class="name">([^<]+)</span><span class="rt">(\d+)</span><b class="ch">(\d+)%</b></a></li>',
+        r'<li><a class="rank-(\w+)" href="([^"]+)" target="_blank" rel="noopener"><span class="sw"></span><span class="id">([^<]+)</span>'
+        r'<span class="name">([^<]+)</span><span class="rt">(\d+)</span><b class="ch">(\d+)%</b>'
+        r'<span class="sr-only"> \(opens in a new tab\)</span></a></li>',
         landing())
     assert len(rows) == 5, f"{len(rows)} rows in the list"
     for (key, url, shown_id, shown_name, rating, percent), (problem_id, contest_id, index, name, real_rating, chance) \

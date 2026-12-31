@@ -7876,3 +7876,10 @@ at their first attempt:
 Nothing changed. The page gives a visitor no way to tell these two cases
 apart, which may be one reason people look at the five and leave. That is a
 guess from one list, to be checked against what visitors do.
+
+**A problem now opens in a tab of its own.** The author's first complaint from
+using the live site: a problem's link replaced the list, and coming back meant
+the back button. Solving takes an hour and the list is what a person comes back
+to, so every link to a problem, on both pages, opens a new tab and says so to a
+screen reader. Links inside the site still open in place. None of the 111 test
+runs could have shown this: they looked at pictures.

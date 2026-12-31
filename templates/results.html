@@ -180,7 +180,11 @@
                      landing page and on its flag in the field. #}
                   <span class="sw{% if problem.rank %} rank-{{ problem.rank }}{% endif %}" aria-hidden="true"></span>
                   <span class="pid">{{ problem.id }}</span>
-                  <a href="{{ problem.url }}">{{ problem.name }}</a>
+                  {# In a tab of its own: solving takes an hour, and the list
+                     has to still be there afterwards. Every link to a problem
+                     does the same, and says so to a screen reader. noopener:
+                     the new page gets no handle on this one. #}
+                  <a href="{{ problem.url }}" target="_blank" rel="noopener">{{ problem.name }}<span class="sr-only"> (opens in a new tab)</span></a>
                   {# ADR 0025: a small topic's list is filled to five, and a
                      problem that did not pass ADR 0023's guard rail says so
                      on its own row -- the rest of the list did pass. #}
@@ -767,7 +771,7 @@
 
                 <td>
                   {% if row.url %}
-                    <a href="{{ row.url }}">{{ row.name }}</a>
+                    <a href="{{ row.url }}" target="_blank" rel="noopener">{{ row.name }}<span class="sr-only"> (opens in a new tab)</span></a>
                   {% else %}
                     {{ row.name }}
                   {% endif %}
