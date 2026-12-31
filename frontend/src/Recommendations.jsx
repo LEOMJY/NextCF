@@ -119,9 +119,10 @@ function Notes({ recs, urls }) {
       {recs.source === 'topic' ? (
         <>
           <p className="meta">
-            Rating is Codeforces’ own, the same for everybody. Chance is yours: how likely your
-            first submission is to be accepted, worked out from your own history, how 4,000
-            other users actually did on each problem, and how hard its topics are.{' '}
+            Rating is Codeforces’ own, the same for everybody. Chance is yours: how likely you
+            are to work it out and have your first submission accepted. It comes from your own
+            history, how 4,000 other users did on each problem, and how many people near your
+            rating got as far as submitting in a contest.{' '}
             <a href={urls.how}>How this works</a>
           </p>
           {recs.topic && (
@@ -157,7 +158,7 @@ function Notes({ recs, urls }) {
         <p className="meta">
           Problems rated around {recs.centre}, where{' '}
           {recs.event === 'first_try'
-            ? <>a first submission from somebody at your rating is accepted about {recs.target}% of the time.</>
+            ? <>somebody at your rating solves them on the first try about {recs.target}% of the time.</>
             : <>somebody at your rating solves them in the end about {recs.target}% of the time.</>}{' '}
           Rating only, so everybody at your rating is shown these five.
         </p>

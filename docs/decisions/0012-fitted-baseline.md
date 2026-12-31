@@ -2,7 +2,8 @@
 
 **Date:** 2026-09-17
 **Status:** accepted, except the event it predicts — **provisional**, pending
-§12's "what counts as solved?" (see the last section)
+§12's "what counts as solved?" (see the last section). The 50% target it led to was
+replaced by 40% on another scale in ADR 0034 (2026-12-31)
 
 ## Context
 

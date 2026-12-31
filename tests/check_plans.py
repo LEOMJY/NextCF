@@ -1452,10 +1452,10 @@ def the_field_over_the_five_has_what_it_needs():
         "the strip is missing, or shown before it is drawn"
     data = json.loads(re.search(r'<script type="application/json" id="strip-data">(.*?)</script>',
                                 html, re.S).group(1))
-    baseline = model.current_baseline()
+    baseline = model.site_curve()
     assert data["curve"] == {"intercept": baseline["intercept"], "slope": baseline["slope"],
                              "scale": int(model.SCALE)}, data["curve"]
-    assert data["band"] == model.BAND and data["ranks"] == web.rank_spans(), data
+    assert data["band"] == web.ridge_band(baseline, model.DEFAULT_TARGET) and data["ranks"] == web.rank_spans(), data
     assert data["field"].endswith("/static/field.json"), data["field"]
     assert "static/strip.js" in html, "the strip's script is not sent"
     # The script follows the island's five: the component says when they change.

@@ -23,12 +23,16 @@
 
     <h2>The number</h2>
     <p>
-      Every recommended problem carries one number: the chance that your
-      <strong>first</strong> submission to it is accepted. The five shown are
-      the ones nearest 50% &mdash; or nearest wherever &ldquo;too hard&rdquo;
-      and &ldquo;too easy&rdquo; have moved it for you &mdash; hard enough to
-      teach you something, and still problems people at that level solve in
-      the end about nine times in ten.
+      Every recommended problem carries one number: the chance that you solve
+      it on the <strong>first try</strong>. The five shown are the ones
+      nearest {{ start }}% &mdash; or nearest wherever &ldquo;too hard&rdquo;
+      and &ldquo;too easy&rdquo; have moved it for you.
+    </p>
+    <p>
+      It is two chances multiplied. First you have to get as far as
+      submitting: understand the problem, find an idea, write it. Then that
+      first submission has to be accepted. A problem you would submit to half
+      the time, and get right four times in five when you do, shows 40%.
     </p>
 
     <h2>Where it comes from</h2>
@@ -45,7 +49,9 @@
     <p>
       About you, it uses your rating, how your own past attempts went &mdash;
       recent ones counting more &mdash; and what you have practised in the
-      last hour, day, week and month. For a new account's first six rated
+      last hour, day, week and month. How likely somebody is to submit at all
+      is learned from everybody who entered a contest, including those who
+      sent nothing for a problem. For a new account's first six rated
       contests Codeforces computes with a higher rating than the profile
       shows, and the model uses that one. Somebody with no rating yet starts
       from {{ unrated_start }}, the value that predicted best for people who
@@ -58,9 +64,50 @@
       you inside it.
     </p>
 
-    <h2>How well it holds up</h2>
+    <h2>Does {{ start }}% mean {{ start }}%?</h2>
+    {# ADR 0034. Until 2026-12-31 the site showed the second chance alone, and
+       the author found it out by being given a 1700 at 48%. The middle column
+       is that number, kept because the difference is the point. #}
     <p>
-      It was tested on the {{ ev.attempts }} first attempts made in 2026, none
+      Close to it. These are {{ entrants.rows }} pairs of a person and a
+      problem, from contests held after the model was fitted: everybody who
+      entered, whether they submitted or not. Of the problems it called about
+      40%, {{ entrants.called_40 }}% were solved on the first try.
+    </p>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">Gap</th>
+            <th class="num">If sent</th>
+            <th class="num">Shown</th>
+            <th class="num">Happened</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gap, given, shown, happened in entrants.gaps %}
+            <tr>
+              <td class="num">{{ "%+d"|format(gap) if gap else "level" }}</td>
+              <td class="num">{{ given }}%</td>
+              <td class="num">{{ shown }}%</td>
+              <td class="num">{{ happened }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">
+      The first column is the problem&rsquo;s rating minus the
+      person&rsquo;s. On contests this new the number is a few points too
+      hopeful. A contest has a clock and practice has none, so for practice it
+      may be too low instead; that can only be measured once people have tried
+      what this site picks.
+    </p>
+
+    <h2>How well the second chance holds up</h2>
+    <p>
+      The rest of this page is about the second of the two: once you submit,
+      is it accepted? It was tested on the {{ ev.attempts }} first attempts made in 2026, none
       of which it learned from. The score is <strong>log loss</strong>: the
       average penalty per prediction, where a confident wrong answer costs far
       more than a cautious one. Lower is better. Guessing 50% every time
@@ -210,7 +257,7 @@
       leaves out is below.
     </p>
 
-    <h2>Does 50% mean 50%?</h2>
+    <h2>If you submit, does 50% mean 50%?</h2>
     <p>
       A probability is only worth showing if it comes true as often as it
       says. This is what happened to attempts the model put in each range, in
@@ -242,30 +289,20 @@
       In 2026: off by {{ ev.gap_model }} points on average, against
       {{ ev.gap_baseline }} for rating alone. After it shipped:
       {{ fw.gap_model }} points, against {{ fw.gap_baseline }}; the first row
-      there rests on {{ fw.fewest }} attempts. In the middle, where this site
-      aims, the model is pessimistic: problems it called 50% were solved
+      there rests on {{ fw.fewest }} attempts. In the middle the model is pessimistic: problems it called 50% were solved
       first time about 52% of the time in 2026, and about 54% in the two
       weeks after it shipped.
     </p>
-    {# Added after the audit of 2026-09-26, which ran the recommender for 60
-       users and found a third of its picks 500 or more rating points above
-       the user (devlog, that date). The table above is true; what it is true
-       OF had not been said, and the difference is the product's main claim. #}
+    {# Added after the audit of 2026-09-26, which found a third of the picks
+       500 or more points above the user; its cause was removed by ADR 0034,
+       and the two rules below stay. #}
     <p>
-      <strong>What that table does not show yet.</strong> Every attempt in it
-      was a problem somebody chose for themselves. People try a hard problem
-      when they already have a good chance at it &mdash; the hard version after
-      solving the easy one, or after reading how it is done &mdash; so on
-      problems far above your rating, those chances were learned from the
-      people best placed to solve them. The five this site picks are chosen
-      <em>for</em> you, not by you, and on those, especially well above your
-      rating, the model is likely too hopeful. That was found on this
-      site&rsquo;s own picks. So two rules now decide what may be offered at
-      all: a problem is picked only if at least {{ support_min }} people rated
-      near you have tried it, and a hard version only once you have solved the easy one.
-      Neither changes a single number; they keep the model to problems it
-      has evidence about for people like you. How often recommended problems
-      really are solved can only be measured once people use them.
+      <strong>What that table leaves out.</strong> Every attempt in it was
+      sent by somebody who chose the problem and got as far as submitting.
+      That is why this number is no longer shown alone. Two rules also decide
+      what may be offered at all: a problem is picked only if at least
+      {{ support_min }} people rated near you have tried it, and a hard
+      version only once you have solved the easy one.
     </p>
 
     <h2>What it cannot know</h2>

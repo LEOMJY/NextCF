@@ -391,9 +391,10 @@ def how_page_holds_the_section_9_number():
     cells = html.count('<td class="num">')
     # Two tables of strata with a total each, one calibration table of three
     # columns -- what the model said, 2026, and after it shipped -- and the
-    # coin tosses' three: model said, rating said, accepted.
+    # coin tosses' three: model said, rating said, accepted. And the whole
+    # chance's four (ADR 0034): gap, given a submission, shown, happened.
     expected = ((2 * len(ev["strata"]) + 2) + (2 * len(fw["strata"]) + 2) + 3 * len(ev["calibration"])
-                + 3 * len(web.PLAIN["rows"]))
+                + 3 * len(web.PLAIN["rows"]) + 4 * len(web.ENTRANTS["gaps"]))
     assert cells == expected, f"{cells} number cells on /how, expected {expected}"
     spec = Path("docs/spec.md").read_text(encoding="utf-8")
     section9 = spec[spec.index("## 9. How we will know it worked"):spec.index("## 10.")]
@@ -427,6 +428,28 @@ def how_page_holds_the_section_9_number():
 
 
 check("/how shows section 9's number, and it is the one the spec records", how_page_holds_the_section_9_number)
+
+
+def how_page_shows_the_whole_chance():
+    """ADR 0034: the number shown counts the people who never submitted. The
+    page and spec section 9 hold the same table of it, and the page says the
+    aim the site really has."""
+    entrants = web.ENTRANTS
+    _, html = get("/how")
+    flat = " ".join(html.split())
+    spec = Path("docs/spec.md").read_text(encoding="utf-8")
+    section9 = spec[spec.index("## 9. How we will know it worked"):spec.index("## 10.")]
+    for gap, *chances in entrants["gaps"]:
+        cells = " ".join(f'<td class="num">{p}%</td>' for p in chances)
+        assert cells in flat, f"no row on /how reads {chances}"
+        assert f"| {gap:+d} | " .replace("+0", "0") + " | ".join(f"{p}%" for p in chances) + " |" in section9, \
+            f"spec section 9 has no row for {gap:+d}"
+    assert entrants["rows"] in flat and entrants["rows"] in section9, "the size differs between page and spec"
+    assert f"{entrants['called_40']}% were solved on the first try" in flat
+    assert f"nearest {round(web.model.DEFAULT_TARGET * 100)}% " in flat, "/how names another aim than the site's"
+
+
+check("/how shows the whole chance, and the spec records the same", how_page_shows_the_whole_chance)
 
 
 def how_page_says_the_difference_in_plainer_terms():

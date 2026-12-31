@@ -35,7 +35,7 @@
   }
 
   // ---------------------------------------------------------------- data
-  // All from the server (web.goat_data): baseline.json's curve, model.BAND,
+  // All from the server (web.goat_data): model.site_curve(), web.ridge_band(),
   // model.DEFAULT_TARGET, web.SAMPLE_RATING and web.RARITIES. Nothing about
   // the model is written into this file.
   var CURVE = DATA.curve, BAND = DATA.band, AIM = DATA.aim, RATING = DATA.rating;

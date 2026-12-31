@@ -307,6 +307,39 @@ def _migrate(conn):
         with conn:
             conn.execute("ALTER TABLE visits ADD COLUMN source TEXT")
 
+    # ADR 0034. What a chance MEANS changed: it now counts the people who
+    # never got as far as submitting, so the same problem's number is lower,
+    # and a target chosen on the old scale points at easier problems than the
+    # visitor asked for. Three things, together or not at all, and once -- the
+    # missing column is the sign that this database has not been through it:
+    #   * the column that keeps the second factor, which is what a first
+    #     submission is checked against (recommendation_calibration);
+    #   * a target somebody moved keeps its distance from the default, which
+    #     went from 50% to 40%. The bounds are model.TARGET_HARDEST and
+    #     TARGET_EASIEST on the day this was written;
+    #   * a running plan was chosen by the old number, and would show five of
+    #     them under a sentence that now means something else. It ends, and
+    #     the next visit makes a new one. What was solved stays solved.
+    # Asked of each table: a database from before plans existed has just been
+    # given a plan_problems with the column, and its recommendations lack it.
+    lacking = [table for table in ("plan_problems", "recommendations")
+               if "if_sent" not in {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}]
+    if lacking:
+        conn.execute("BEGIN")
+        try:
+            for table in lacking:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN if_sent REAL")
+            conn.execute("UPDATE users SET target_prob = round(min(0.65, max(0.20, target_prob - 0.10)), 4) "
+                         "WHERE target_chosen_at IS NOT NULL")
+            conn.execute("UPDATE topic_targets SET target_prob = "
+                         "round(min(0.65, max(0.20, target_prob - 0.10)), 4)")
+            conn.execute("UPDATE plans SET state = 'swapped', ended_at = ? "
+                         "WHERE state = 'active' AND source = 'topic'", (utc_now(),))
+            conn.execute("COMMIT")
+        except BaseException:
+            conn.execute("ROLLBACK")
+            raise
+
     # ADR 0010. ALTER TABLE ... ADD COLUMN is metadata only: SQLite records the
     # new column and its default and does not touch a single row, so this
     # returns instantly on a 680 MB file. NOT NULL is allowed here precisely
@@ -1183,7 +1216,7 @@ def plan_rows(conn, plan):
     or not."""
     rows = conn.execute(
         """
-        SELECT pp.problem_id AS id, pp.position, pp.probability, pp.thin, pp.outcome,
+        SELECT pp.problem_id AS id, pp.position, pp.probability, pp.if_sent, pp.thin, pp.outcome,
                p.name, p.rating, p.contest_id, p.problem_index
           FROM plan_problems pp
           JOIN problems p ON p.id = pp.problem_id
@@ -1245,11 +1278,11 @@ def create_plan(conn, handle, list_key, picks, *, target, source, rating, shown,
         if cursor.rowcount == 1:
             conn.executemany(
                 """
-                INSERT INTO plan_problems (plan_id, position, problem_id, probability, thin)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO plan_problems (plan_id, position, problem_id, probability, if_sent, thin)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 [(cursor.lastrowid, position, pick["id"], pick["probability"],
-                  1 if pick.get("thin") else 0)
+                  pick.get("if_sent"), 1 if pick.get("thin") else 0)
                  for position, pick in enumerate(picks)],
             )
     return active_plan(conn, handle, list_key)
@@ -1438,11 +1471,12 @@ def record_recommendations(conn, handle, picks, target, source, model_version, g
             cursor = conn.execute(
                 """
                 INSERT OR IGNORE INTO recommendations
-                       (handle, problem_id, shown_at, probability, target, source, model, guarded, topic)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       (handle, problem_id, shown_at, probability, target, source, model, guarded, topic,
+                        if_sent)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (handle, pick["id"], now, pick["probability"], target, source,
-                 model_version, 1 if pick.get("guarded", guarded) else 0, topic),
+                 model_version, 1 if pick.get("guarded", guarded) else 0, topic, pick.get("if_sent")),
             )
             added += cursor.rowcount
     return added
@@ -1462,6 +1496,13 @@ def recommendation_calibration(conn, exclude_handles=(), bin_width=0.1, kind=Non
     Submissions are read under the canonical id (ADR 0010): solving the Div. 2
     copy of a recommended Div. 1 problem is solving it. A first submission
     still being judged (verdict NULL) is not scored yet.
+
+    WHICH CHANCE. Everybody counted here submitted, so what they are checked
+    against is the chance GIVEN a submission (if_sent, ADR 0034), not the
+    lower one the page showed, which also counts people who never got there.
+    Those are invisible here: a visitor who read a problem and gave up looks
+    exactly like one who never opened it. Rows from before the column showed
+    the chance given a submission, so for them the two are the same.
 
     Returns {"shown", "tried_before", "tried", "bins": [(low, n, said, happened)]}.
     """
@@ -1486,7 +1527,7 @@ def recommendation_calibration(conn, exclude_handles=(), bin_width=0.1, kind=Non
               FROM submissions s
               LEFT JOIN problem_aliases a ON a.alias_id = s.problem_id
         )
-        SELECT r.probability,
+        SELECT COALESCE(r.if_sent, r.probability),
                EXISTS (SELECT 1 FROM attempts t
                         WHERE t.handle = r.handle AND t.problem_id = r.problem_id
                           AND t.submitted_at < r.shown_at) AS tried_before,

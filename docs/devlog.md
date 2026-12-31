@@ -7992,3 +7992,45 @@ only full test.
 
 Open: whether to build it, and the target. 50% would now mean easier problems
 than before.
+
+## 2026-12-31 — Built: the chance has two factors, and the aim is 40%
+
+Decided and built the same day (ADR 0034).
+
+**How many years of rounds to learn from.** Log loss for "submitted something",
+people the fit never saw, problems within 400 points of the person:
+
+| Rounds since | Problems of 2026 | Problems of 2023 | Problems on offer with a term of their own |
+|---|---|---|---|
+| 2025 | 0.4353 | 0.4441 | 1,269 |
+| 2022 | 0.4401 | 0.4222 | 3,549 |
+| 2015 | 0.4403 | 0.4225 | 7,734 |
+
+2015: a small loss on this year's problems, and a record for most of the rest.
+A trend by year changed nothing (0.4405).
+
+**The check, on the version that ships** (spec section 9): of what it calls
+about 40%, 39% was solved first try on new rounds and 42% by new people. What
+the site called 40% before: 6% and 15%.
+
+- **A term of the person's own is left out.** It was worth 0.003 on new rounds
+  and nothing on people the fit has not seen.
+- **The drawn curve needed its own fit.** A straight line over 600 points either
+  side said 31% for a problem level with the person, where 36% happened. Over
+  200 points it says 35%.
+- **The ridge became a wall one dot thick**, because the new curve is almost
+  four times steeper and the ridge was drawn 2.5 points of chance wide. Its
+  width is now fixed in rating points, at what it was.
+- **Two flags covered each other** once three of the five shared a rating. The
+  heights allowed for poles side by side, not one behind another. Measured on
+  the screen now: none overlap at seven ratings from 900 to 3000.
+- **A database from before could have broken the update**: one table can have
+  the new column and the other not. An older test of the migrations caught it.
+
+The five for the same 60 people as before: median 57 points below their rating,
+one pick of 300 at 500 or more above (it was 16% of them), median spread 500
+(it was 1000).
+
+An 800 can still be offered at 42%: nearly everybody gets as far as submitting,
+and the first submission is then wrong more often than not. That is what the
+second factor is for, and a five may still look uneven because of it.

@@ -5,7 +5,7 @@
  * here touches the form. What this adds:
  *
  *   1. THE FIELD. Every problem that can be recommended, a dot each, with a
- *      ridge where rating alone gives a 50% chance, and the five standing on
+ *      ridge where rating alone gives the chance aimed at, and the five standing on
  *      their own dots as poles with flags.
  *   2. THE AXIS. The field's front edge is a rating axis that can be held.
  *      Moving it re-picks the five here, in the browser, by the rule
@@ -52,7 +52,7 @@
 
   // ---------------------------------------------------------------- data
   // Everything below comes from the server's own constants (web.landing):
-  // baseline.json's curve, model.DEFAULT_TARGET, model.BAND, web.SAMPLE_PACK
+  // model.site_curve(), model.DEFAULT_TARGET, web.ridge_band(), web.SAMPLE_PACK
   // and web.RARITIES. Nothing about the model is written into this file.
   var CURVE = DATA.curve;
   var AIM = DATA.aim;                 // the chance a first plan aims at
@@ -511,8 +511,8 @@
     var d = (chance(shown.rating, rating) - AIM) / BAND;
     return Math.exp(-0.5 * d * d) * shown.amp * o.height;
   }
-  // Give each of the five its pole. Five heights, left to right, so flags on
-  // neighbouring poles never cover each other.
+  // Give each of the five its pole. Five heights, left to right, which keeps
+  // most flags apart; clear() lifts the ones it does not.
   function stand(five, o) {
     var order = five.map(function (prob, i) { return { i: i, x: wx(prob.rating), z: wz(prob.contest) }; })
       .sort(function (a, b) { return a.x - b.x || b.z - a.z; });
@@ -521,7 +521,32 @@
       pin.x = at.x; pin.z = at.z; pin.rating = five[at.i].rating;
       pin.level = (o.compact ? 1.2 : 1.0) + k * (o.compact ? 1.45 : 0.62);
     });
+    clear(order, o);
     if (!o.compact) duck(o);
+  }
+  // Heights alone do not keep flags apart: a pole further back starts higher
+  // up the screen, so a short one there can end level with a tall one in
+  // front (found 2026-12-31, with three of the five at one rating). So each
+  // flag in turn is measured where it will be on the screen, and lifted to
+  // stand clear of any earlier one it would cover.
+  function clear(order, o) {
+    var tall = (flags[0].offsetHeight || 18) + 2, done = [];
+    order.forEach(function (at) {
+      var pin = pins[at.i], d = o.dist - pin.z;
+      // Where the ridge will be once it has settled, as in duck().
+      var bell = (chance(state.rating, pin.rating) - AIM) / BAND;
+      var foot = Math.exp(-0.5 * bell * bell) * o.height;
+      var left = o.focal * pin.x / d, wide = flags[at.i].offsetWidth;
+      var row = o.horizon + o.focal * (o.eye - foot - pin.level) / d;
+      // Lifting past one flag can meet another: at most once for each.
+      for (var turn = 0; turn < done.length; turn++) {
+        done.forEach(function (f) {
+          if (left < f.left + f.wide && f.left < left + wide && Math.abs(row - f.row) < tall) row = f.row - tall;
+        });
+      }
+      pin.level = o.eye - foot - (row - o.horizon) * d / o.focal;
+      done.push({ left: left, wide: wide, row: row });
+    });
   }
   // ON A WIDE PAGE THE LIST HANGS OVER THE RIGHT OF THE STAGE, and five flags
   // on one pole are taller than the room under it. Moved towards the top

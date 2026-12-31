@@ -65,28 +65,23 @@ BASELINE_PATH = HERE / "baseline.json"
 # 37% to 83% and contains every target worth asking for.
 EVENTS = ("first_try", "eventually")
 
-# The probability recommendations aim at: a FIRST submission accepted half the
-# time. Decided 2026-09-18 -- ADR 0012's last section. Three reasons, and they
-# point the same way:
+# The probability recommendations aim at. Decided 2026-12-31, ADR 0034, when
+# what the number means changed: it is now the chance of solving the problem
+# on the first try, counting the people who never got as far as submitting
+# (reach.py). Until then it counted only those who submitted, and stood at 50%
+# (ADR 0012).
 #
-#   * under the fitted baseline, 50% is a problem about 200 points ABOVE the
-#     user's rating, which is where the ordinary advice to practise sits. 70%
-#     was about 500 points below -- five problems that would look too easy to
-#     the person they were meant for;
-#   * a problem solved first time 50% of the time is solved EVENTUALLY about
-#     93% of the time (the -200..-1 band in ADR 0012's table): reachable, with
-#     effort, which is the "desirable difficulty" spec section 8 wants;
-#   * an attempt at 50% tells the model the most about the person making it.
-#     In a Rasch model an item's information about a person's skill is
-#     P * (1 - P), largest at P = 0.5 -- the reason adaptive exams choose
-#     questions a candidate has an even chance at. Every recommendation acted
-#     on is also data, and this is the setting where that data is worth most.
+# On the new scale 50% is a problem about 170 rating points BELOW the person,
+# and 40% about level with them (60 people from the dataset, devlog
+# 2026-12-31). Practice has no clock, and the new number is learned from
+# rounds, which do, so somebody practising should do a little better than the
+# 40% says. "Too hard" and "too easy" move it from there.
 #
 # Where everybody starts. users.target_prob is read from the moment a visitor
 # presses one of the buttons in ADR 0021 and not before -- users.target_chosen_at
 # is what tells those two apart, because the column's own default is 0.70 and
 # always was.
-DEFAULT_TARGET = 0.50
+DEFAULT_TARGET = 0.40
 
 # The target moves by an adaptive staircase, once per plan (ADR 0027).
 #
@@ -115,9 +110,10 @@ LARGEST_STEP = 0.10
 # The ends of the range. 0.65 rather than 0.70 at the easy end is deliberate:
 # 0.70 is the value users.target_prob was born with, and leaving it unreachable
 # keeps "this number was never chosen by anybody" something the data can still
-# say on its own.
+# say on its own. 0.20 at the hard end is a problem about 200 rating points
+# above the person (it was 0.30 before ADR 0034, on the older scale).
 TARGET_EASIEST = 0.65
-TARGET_HARDEST = 0.30
+TARGET_HARDEST = 0.20
 
 
 def plan_direction(outcomes):
@@ -1388,6 +1384,42 @@ def current_topic_model(path=TOPIC_PATH):
         return None
 
 
+# The first of the chance's two factors, fitted by reach.py (ADR 0034): how
+# likely somebody is to get as far as submitting. The same shape as
+# topic_model.json, so PracticeScorer reads both.
+REACH_PATH = HERE / "reach_model.json"
+
+
+@functools.cache
+def current_reach_model(path=REACH_PATH):
+    """The fitted first factor, or None if there is none. Read once."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return None
+
+
+def site_curve():
+    """The rating-only curve for the number the site SHOWS: solved on the
+    first try, out of everybody who would have a go (reach.rating_only).
+    baseline.json's curve is out of those who submitted; it stays section 9's
+    yardstick, and is what this falls back to when the first factor has not
+    been fitted -- then the chances shown have only the second one too."""
+    reach = current_reach_model()
+    return dict(current_baseline(), **reach["rating_only"]) if reach else current_baseline()
+
+
+def model_version():
+    """Which fits made a chance: both factors' dates, or None without a topic
+    model. Kept with every recommendation (ADR 0024), because fits are judged
+    separately and a number from two factors is not one from one."""
+    fitted, reach = current_topic_model(), current_reach_model()
+    if fitted is None:
+        return None
+    return " x ".join(m["fitted_at"] for m in (fitted, reach) if m)
+
+
 def _stamp(iso):
     return datetime.strptime(iso, db.TIMESTAMP_FORMAT).replace(tzinfo=timezone.utc).timestamp()
 
@@ -1630,18 +1662,20 @@ _scorer_cache = {}
 
 def practice_scorer(conn, fitted):
     """The PracticeScorer for this fitted model and this problemset, built
-    once per process and rebuilt when either changes. The problemset is only
+    once per process and rebuilt when either changes. Two are kept, one for
+    each factor of the chance (ADR 0034): a page needs both. The problemset is only
     fetched when the web app starts (ADR 0010) and the model changes only
     with a deploy, so in practice it is built once per start."""
     size = conn.execute("SELECT count(*) FROM problems WHERE in_problemset = 1").fetchone()[0]
-    key = (fitted.get("fitted_at"), size)
+    key = (fitted.get("fitted_at"), tuple(fitted["extras"]), size)
     if key not in _scorer_cache:
         tags = tags_by_problem(conn)
         problems = [(pid, rating, pindex, tags.get(pid, ()))
                     for pid, rating, pindex in conn.execute(
                         "SELECT id, rating, problem_index FROM problems "
                         "WHERE in_problemset = 1 AND rating IS NOT NULL")]
-        _scorer_cache.clear()
+        if len(_scorer_cache) >= 2:
+            _scorer_cache.clear()
         scorer = PracticeScorer(fitted, problems)
         # Kept with the scorer so a visitor's history reuses it rather than
         # reading 30,000 tag rows again on every page.
@@ -1651,9 +1685,16 @@ def practice_scorer(conn, fitted):
 
 
 def topic_recommend(conn, handle, current_rating, pool, target, count=5, now=None,
-                    fitted=None):
-    """The `count` problems whose chance of a first-try accept is nearest
-    `target`, for this user, under the topic model. None if no model exists.
+                    fitted=None, reach=None):
+    """The `count` problems whose chance of being solved on the first try is
+    nearest `target`, for this user. None if no topic model exists.
+
+    THE CHANCE HAS TWO FACTORS (ADR 0034): getting as far as submitting, from
+    reach_model.json, times the first submission being accepted once there is
+    one, from the topic model. Each pick carries the product as "probability"
+    and the second factor alone as "if_sent", which is what a real first
+    submission can be checked against. A caller that brings its own `fitted`
+    brings its own `reach`, or gets the second factor alone.
 
     The crowd's numbers come from topic_model.json; the user's own are fitted
     here, from their history, with everything else held fixed, and their
@@ -1667,7 +1708,8 @@ def topic_recommend(conn, handle, current_rating, pool, target, count=5, now=Non
     Ties, now rare because problems no longer share a probability by rating
     alone, go to the newest contest as in recommend().
     """
-    fitted = fitted or current_topic_model()
+    if fitted is None:
+        fitted, reach = current_topic_model(), current_reach_model()
     if fitted is None:
         return None
     now = now if now is not None else datetime.now(timezone.utc).timestamp()
@@ -1676,11 +1718,20 @@ def topic_recommend(conn, handle, current_rating, pool, target, count=5, now=Non
     b, s_by_name, n_history, history = fold_in_visitor(conn, handle, fitted, now, scorer.tags_of)
     chances = scorer.scores(current_rating, math.log1p(n_history), now, b, s_by_name, history)
 
-    candidates = [(chances[row["id"]], row) for row in pool if row["id"] in chances]
+    # The first factor for the same problems. Nothing of the visitor's own but
+    # their rating and how much they have tried: a personal term, from the
+    # rounds they entered, was tried and is not worth a second fold-in on
+    # every page (ADR 0034).
+    got_there = (practice_scorer(conn, reach).scores(current_rating, math.log1p(n_history), now, 0.0, {})
+                 if reach else None)
+    shown = {pid: p * got_there[pid] for pid, p in chances.items()} if got_there else chances
+
+    candidates = [(shown[row["id"]], row) for row in pool if row["id"] in shown]
     return [
         {"id": row["id"], "contest_id": row["contest_id"],
          "problem_index": row["problem_index"], "name": row["name"],
-         "rating": row["rating"], "probability": p}
+         "rating": row["rating"], "probability": p,
+         "if_sent": chances[row["id"]] if got_there else None}
         for p, row in choose(candidates, target, count, scorer.tags_of)
     ]
 

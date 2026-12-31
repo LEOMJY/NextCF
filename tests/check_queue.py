@@ -267,7 +267,7 @@ def the_progress_page_sends_the_field_and_its_goat():
     data = json.loads(blob.group(1))
     assert data["rating"] == web.SAMPLE_RATING, data["rating"]
     assert data["aim"] == web.model.DEFAULT_TARGET, data["aim"]
-    assert data["band"] == web.model.BAND, data["band"]
+    assert data["band"] == web.ridge_band(web.model.site_curve(), web.model.DEFAULT_TARGET), data["band"]
     assert data["curve"]["scale"] == 100 and isinstance(data["curve"]["scale"], int), data["curve"]
     assert [r["key"] for r in data["ranks"]] == [r["key"] for r in web.rank_spans()], data["ranks"]
     assert data["field"] == "/static/field.json", data["field"]

@@ -272,10 +272,10 @@ def the_script_is_told_what_the_server_knows():
     is handed to it from where the server reads it, so the page and the
     recommender cannot disagree about a number."""
     data = handed_to_the_script()
-    baseline = model.current_baseline()
+    baseline = model.site_curve()
     assert data["curve"] == {"intercept": baseline["intercept"], "slope": baseline["slope"], "scale": model.SCALE}, \
         data["curve"]
-    assert data["aim"] == model.DEFAULT_TARGET and data["band"] == model.BAND, (data["aim"], data["band"])
+    assert data["aim"] == model.DEFAULT_TARGET and data["band"] == web.ridge_band(baseline, model.DEFAULT_TARGET), (data["aim"], data["band"])
     assert data["sampleRating"] == web.SAMPLE_RATING
     assert [(p["contest"], p["index"], p["name"], p["rating"], p["p"]) for p in data["sample"]] == \
         [row[1:] for row in web.SAMPLE_PACK], "the script's sample is not SAMPLE_PACK"
@@ -292,18 +292,18 @@ def the_scripts_sums_are_the_models():
     assert "sigmoid(CURVE.intercept + CURVE.slope * (userRating - problemRating) / CURVE.scale)" in SCRIPT, \
         "the script's chance is not baseline_probability's"
     assert "Math.abs(chance(userRating, r) - AIM)" in SCRIPT, "the script does not pick nearest the aim"
-    baseline = model.current_baseline()
+    baseline = model.site_curve()
     for number in (f"{baseline['intercept']}", f"{baseline['slope']}"):
         assert number not in SCRIPT, f"the fitted curve's {number} is written into the script"
     # And the sums agree where they can be compared here: the rating the
     # script would pick at 1491 is the one the server's own curve puts
     # nearest the aim.
     ratings = sorted(int(r) for r in FIELD["newest"])
-    nearest = min(ratings, key=lambda r: abs(model.baseline_probability(web.SAMPLE_RATING, r) - model.DEFAULT_TARGET))
+    nearest = min(ratings, key=lambda r: abs(model.baseline_probability(web.SAMPLE_RATING, r, baseline) - model.DEFAULT_TARGET))
     picked = model.recommend(
         [{"id": f"{c}{i}", "contest_id": c, "problem_index": i, "name": n, "rating": r}
          for r in ratings for c, i, n in FIELD["newest"][str(r)]],
-        web.SAMPLE_RATING, model.DEFAULT_TARGET)
+        web.SAMPLE_RATING, model.DEFAULT_TARGET, baseline=baseline)
     assert {p["rating"] for p in picked} == {nearest}, "rating alone picks from more than one rating"
     assert [[p["contest_id"], p["problem_index"], p["name"]] for p in picked] == FIELD["newest"][str(nearest)], \
         "the five field.json keeps at a rating are not the five recommend() picks there"

@@ -12,11 +12,13 @@ A website that tells a competitive programmer which problem to solve next.
 
 You enter your Codeforces handle. It reads your public submission history,
 works out which topics you are strong and weak at, and recommends problems
-that should be just hard enough — about an even chance that your first
-submission is accepted. It also shows you the topic breakdown it computed,
+that should be just hard enough — about a 40% chance that you solve them on
+the first try. It also shows you the topic breakdown it computed,
 because that is useful on its own.
 *(First written as "roughly a 70% chance you solve them"; the target became a
-50% first-try accept on 2026-09-18 — see "what counts as solved?" in §12.)*
+50% first-try accept on 2026-09-18 — see "what counts as solved?" in §12 — and
+40% on 2026-12-31, when the chance began to count people who never get as far
+as submitting, ADR 0034.)*
 
 ## 2. Who it is for
 
@@ -85,6 +87,10 @@ runs on the server, on `nextcf.db`. Both files use the same schema.
   baseline.json   the baseline's two fitted numbers, committed
   topic_model.json  the topic model's crowd part, 244 KB, committed; refit
                   monthly by `model.py fit-topic` from a re-collected dataset
+  reach.py        the first factor of the chance: how likely somebody is to
+                  get as far as submitting (ADR 0034)
+  reach_model.json  what it fitted, 175 KB, committed; refit monthly by
+                  `reach.py fit`
   support.json    how many people at each rating attempted each problem,
                   470 KB, written by the same command: what may be offered
                   at all (ADR 0023)
@@ -112,8 +118,9 @@ runs on the server, on `nextcf.db`. Both files use the same schema.
     progress is printed to the terminal; no jobs rows
 
     monthly: collect.py refresh fetches the same 4000 again, oldest
-    first (about 4.5 hours), then model.py fit-topic refits, and the
-    new topic_model.json and support.json are committed
+    first (about 4.5 hours), then model.py fit-topic and reach.py fit
+    refit, and the new topic_model.json, support.json and reach_model.json
+    are committed
 
     model.py, evaluate.py  ←  [ dataset.db ]
   ─────────────────────────────────────────────────────
@@ -292,7 +299,7 @@ users
   handle         text     — Codeforces handle, unique, primary key
   cf_rating      integer  — their Codeforces rating, may be absent
   target_prob    real     — difficulty target; the column's default is
-                            0.70 and the product's is 0.50, so it is read
+                            0.70 and the product's is 0.40, so it is read
                             only once the visitor has moved it (ADR 0021)
   target_chosen_at text   — when they last moved it; NULL means never,
                             which is what separates the two defaults
@@ -353,9 +360,13 @@ recommendations                                         nextcf.db only
   problem_id     text     — which problem, canonical id
   shown_at       text     — ISO-8601 UTC; the FIRST time it was shown
   probability    real     — the chance as computed, not the printed percent
+  if_sent        real     — its second factor alone, the chance given a
+                            submission: what a first submission is checked
+                            against. NULL when there was one factor (ADR 0034)
   target         real     — what the visitor was aiming at then
   source         text     — "topic" or "rating": which predictor chose it
-  model          text     — topic_model.json's fitted_at; NULL for the baseline
+  model          text     — the fitted_at of both factors' files; NULL for the
+                            baseline
   guarded        integer  — 1 if ADR 0023's guard rail held for this visitor
                             (for a topic's list: for this problem)
   topic          text     — the topic the list was filtered to, NULL for the
@@ -400,6 +411,7 @@ plan_problems                                           nextcf.db only
   position       integer  — the order it was shown in
   problem_id     text     — which problem, canonical id
   probability    real     — the chance as computed when the plan was made
+  if_sent        real     — as in recommendations
   thin           integer  — 1 if it filled a small topic's list without the
                             guard rail (ADR 0025)
   outcome        text     — "too_hard", "too_easy" or "skip" once pressed; NULL
@@ -847,7 +859,7 @@ that a page asks for with one class on `<html>`, so the two can stand side
 by side until the tool pages are decided. It was chosen from two
 directions built as working pages against `docs/design-brief.md`. The
 landing page's lower half is a field, every rated problem as a dot, with a
-ridge where rating alone puts a 50% chance; the field's front edge is a
+ridge where rating alone puts the chance the first five aim at; the field's front edge is a
 rating axis the visitor can hold, and moving it re-picks the five.
 
 ```
@@ -1113,7 +1125,8 @@ Written down because they are guesses, not facts, and should be revisited.
    anything. At 400 above it is 37% against 8%. Who entered a round is in
    `rating_changes`, so this part of the selection can be seen, and perhaps
    fitted (devlog, 2026-12-30). A trial with a second factor for it does fit
-   (devlog, 2026-12-31); not on the site yet.
+   (devlog, 2026-12-31), and became the chance the site shows the same day
+   (ADR 0034).
 
 ## 9. How we will know it worked
 
@@ -1221,6 +1234,33 @@ v1.0 is done when all three hold:
    accepted" scores 0.207 against "first try"'s 0.639, and the lower number
    means nothing, because an event that happens 94% of the time is easy to
    predict.
+   **The number the site shows, since 2026-12-31 (ADR 0034).** Everything above
+   is about the chance given a submission. The site shows that times the chance
+   of getting as far as submitting, and it is scored on a different question:
+   of everybody who entered a round, whose first submission was accepted?
+   `reach.py compare`, on 67,534 pairs of a person and a problem from rounds of
+   2026-09-16 to 12-06, which neither factor had seen; and on 26,211 pairs from
+   July to 09-15, of people the first factor had not seen, on problems it had:
+
+   | log loss | new rounds | within 400 points | new people | within 400 points |
+   |---|---|---|---|---|
+   | rating only, fitted on this question | 0.4094 | 0.5908 | 0.3902 | 0.6169 |
+   | the chance shown before | 0.5519 | 0.6769 | 0.5125 | 0.6450 |
+   | the chance shown now | **0.3808** | **0.5895** | **0.3668** | **0.5907** |
+
+   On the new rounds, by the problem's rating minus the person's:
+
+   | Gap | given a submission | shown now | happened |
+   |---|---|---|---|
+   | -400 | 69% | 68% | 66% |
+   | -200 | 62% | 57% | 56% |
+   | 0 | 55% | 43% | 39% |
+   | +200 | 49% | 24% | 19% |
+   | +400 | 42% | 9% | 6% |
+
+   Of what it called about 40%, 39% were solved on the first try there, and 42%
+   in the other test. Practice has no clock, so for practice this may be too
+   low; these rounds cannot say.
 2. At least **50 people who are not the author** have used it, and at least
    **20 have returned** after their first visit.
    *2026-12-30, the first count with strangers in it:* 19 have looked a
@@ -1250,6 +1290,8 @@ and would come out of the time budget for the model.
 Second-order, once recommendations have been acted on: **calibration.** Of the
 problems recommended at 70%, roughly 70% should actually get solved. If the
 figure is 45%, the model is overconfident and the probabilities are wrong.
+(Since ADR 0034 only the second factor can be checked this way: a visitor who
+gives up without submitting cannot be told from one who never looked.)
 *Since 2026-09-26 the data for it is recorded* (ADR 0024): every problem the
 site shows, the first time it shows it, with the chance it showed. `python
 db.py` prints the calibration table, author excluded. It is also the only
@@ -1599,7 +1641,8 @@ self-reporting solves. Needs a user base first, which is why it is not v1.0.
   the time; and the attempt that tells the model most about the person making
   it. The topic breakdown still counts any accepted submission, because it
   answers a different question -- what someone has done, not what the model
-  should have predicted. ADR 0012, ADR 0013.
+  should have predicted. ADR 0012, ADR 0013. *(Since 2026-12-31 the chance also
+  counts people who never submit, and the aim is 40%: ADR 0034.)*
 - **How is the data split into what the model learns from and what it is
   tested on?** *(asked 08-11, answered 09-18, at v0.5 as scheduled.)* By date,
   one cutoff for everybody: train before 2025-07-01, validation to the end of

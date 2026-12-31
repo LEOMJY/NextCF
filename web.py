@@ -380,12 +380,13 @@ def rarity(rating):
             return key, name
 
 
-# The landing page's sample five (ADR 0029, kept by ADR 0031): the first plan
-# a real history, rated 1491, was given on this site on 2026-09-27, with the
-# chances the model gave then and the target it was aimed at. Real rather
-# than made up, so the page shows what the site actually does. The handle is
-# left out: it belongs to a person, and the page is not about them. Never
-# presented as the visitor's own five -- those are on the results page.
+# The landing page's sample five (ADR 0029, kept by ADR 0031): the five this
+# site would give a real history rated 1491, taken from the dataset on
+# 2026-12-31 with the chances of ADR 0034 and the default target. Real rather
+# than made up, so the page shows what the site actually does; and not chosen
+# for looks: the first by handle of those rated 1491. The handle is left out:
+# it belongs to a person, and the page is not about them. Never presented as
+# the visitor's own five -- those are on the results page.
 #
 # Each row: id, contest id, index, name, rating, chance. The contest id and
 # the index are written out beside the id although the id looks like the two
@@ -393,14 +394,33 @@ def rarity(rating):
 # problems.id: contest 921's "92114" does not say where to cut), and the page
 # needs both to link a problem.
 SAMPLE_RATING = 1491
-SAMPLE_TARGET = 0.525
+SAMPLE_TARGET = 0.40
 SAMPLE_PACK = [
-    ("2253C", 2253, "C", "Sum of Distinct Values in a Matrix", 1500, 0.537),
-    ("2250A", 2250, "A", "Threshold Movement", 800, 0.538),
-    ("2167G", 2167, "G", "Mukhammadali and the Smooth Array", 1600, 0.501),
-    ("2123F", 2123, "F", "Minimize Fixed Points", 1700, 0.508),
-    ("2073L", 2073, "L", "Boarding Queue", 1300, 0.510),
+    ("2227F", 2227, "F", "It Just Keeps Going Sideways", 1700, 0.379),
+    ("2094F", 2094, "F", "Trulimero Trulicina", 1600, 0.386),
+    ("2044G1", 2044, "G1", "Medium Demon Problem (easy version)", 1700, 0.389),
+    ("1772E", 1772, "E", "Permutation Game", 1700, 0.389),
+    ("2162D", 2162, "D", "Beautiful Permutation", 1400, 0.422),
 ]
+
+# What /how says about the whole chance, both factors (ADR 0034): everybody
+# who entered the rounds of 2026-09-16 to 12-06, which neither factor had
+# seen, and whose first submission was accepted. From `reach.py compare`; the
+# spec's section 9 holds the same numbers. Each row: how far the problem is
+# rated above the person, then in percent the chance given a submission, the
+# chance the site shows, and what happened.
+ENTRANTS = {
+    "rows": "67,534",
+    "gaps": [
+        (-400, 69, 68, 66),
+        (-200, 62, 57, 56),
+        (0, 55, 43, 39),
+        (200, 49, 24, 19),
+        (400, 42, 9, 6),
+    ],
+    # Of the problems called about 40%: how many were solved first try.
+    "called_40": 39,
+}
 
 # Create the tables if they are missing, then fail any job left behind by a
 # process that died. Runs on import, which means once per server start, before
@@ -853,6 +873,23 @@ def field_count():
         return None
 
 
+# How far either side of its crest the drawn ridge reaches before it has
+# fallen by a third, in rating points: what model.BAND came to on the curve
+# the ridge was designed on (ADR 0031).
+RIDGE_REACH = 85
+
+
+def ridge_band(curve, aim):
+    """RIDGE_REACH as a difference in chance, which is what the scripts that
+    draw the field work in (their BAND).
+
+    Since ADR 0034 the curve is several times steeper: model.BAND's 2.5
+    points of chance are about 25 rating points on it, and the ridge became a
+    wall one dot thick. How near a problem must be to be CHOSEN is still
+    model.BAND; this is only how wide the hill is drawn."""
+    return round(RIDGE_REACH / model.SCALE * curve["slope"] * aim * (1 - aim), 4)
+
+
 def landing(error=None, typed=None):
     """The landing page (ADR 0031, the ridge), with its sample five and the
     numbers it quotes. `typed` is what a refused form held, put back in the
@@ -883,7 +920,7 @@ def landing(error=None, typed=None):
     # No curve or no field file means no field: the page is then its words,
     # its form and the sample, which is all of what it has to do.
     try:
-        baseline = model.current_baseline()
+        baseline = model.site_curve()
     except (OSError, ValueError):
         baseline = None
     problems = field_count()
@@ -894,7 +931,7 @@ def landing(error=None, typed=None):
             "ranks": ranks,
             "curve": {"intercept": baseline["intercept"], "slope": baseline["slope"], "scale": model.SCALE},
             "aim": model.DEFAULT_TARGET,
-            "band": model.BAND,
+            "band": ridge_band(baseline, model.DEFAULT_TARGET),
             "sampleRating": SAMPLE_RATING,
             "sample": [
                 {"contest": contest_id, "index": index, "name": name, "rating": rating, "p": chance}
@@ -1073,7 +1110,7 @@ def strip_data(recs):
     if recs.get("state") != "ok" or recs.get("computed") is None:
         return None
     try:
-        baseline = model.current_baseline()
+        baseline = model.site_curve()
     except (OSError, ValueError):
         return None
     if not baseline or not field_count():
@@ -1084,7 +1121,7 @@ def strip_data(recs):
         # float the checks keep out of it (the 2800.0 bug). It is a whole
         # number of rating points.
         "curve": {"intercept": baseline["intercept"], "slope": baseline["slope"], "scale": int(model.SCALE)},
-        "band": model.BAND,
+        "band": ridge_band(baseline, recs["target"] / 100),
         "field": url_for("static", filename="field.json"),
     }
 
@@ -1182,13 +1219,12 @@ def record_shown(conn, user, recs):
     Like record_visit, a failure here is logged and swallowed: the page is
     worth more than the record of it.
     """
-    fitted = model.current_topic_model() if recs["source"] == "topic" else None
     try:
         db.record_recommendations(
             conn, user["handle"], recs["problems"],
             target=recs["target"] / 100,
             source=recs["source"],
-            model_version=fitted.get("fitted_at") if fitted else None,
+            model_version=model.model_version() if recs["source"] == "topic" else None,
             guarded=not recs["unguarded"],
             # Which list: None for the overall five, else the topic -- and
             # each problem carries its own "guarded", since a small topic's
@@ -1580,7 +1616,7 @@ def goat_data():
     has to without it.
     """
     try:
-        baseline = model.current_baseline()
+        baseline = model.site_curve()
     except (OSError, ValueError):
         return None
     if not baseline or not field_count():
@@ -1590,7 +1626,7 @@ def goat_data():
         # int(): SCALE is 100.0, a whole number of rating points (strip_data).
         "curve": {"intercept": baseline["intercept"], "slope": baseline["slope"], "scale": int(model.SCALE)},
         "aim": model.DEFAULT_TARGET,
-        "band": model.BAND,
+        "band": ridge_band(baseline, model.DEFAULT_TARGET),
         "rating": SAMPLE_RATING,
         "field": url_for("static", filename="field.json"),
     }
@@ -1609,6 +1645,8 @@ def how():
         "how.html",
         ev=ev,
         fw=FORWARD,
+        entrants=ENTRANTS,
+        start=round(model.DEFAULT_TARGET * 100),
         # The two calibration tables side by side, one row per range. They
         # share the first column because the ranges are the same ten.
         calibration=[(said, happened, later) for (said, happened), (_, later)
@@ -1905,7 +1943,7 @@ def recommendation_view(conn, user, topic=None):
     # next_move the end of the plan applies.
     move = next_move(conn, user, topic, [row["outcome"] for row in rows])
     next_target = move[0] if move else target_now
-    baseline = model.current_baseline()
+    baseline = model.site_curve()
     return {
         "state": "ok",
         "source": source,
@@ -1940,7 +1978,7 @@ def recommendation_view(conn, user, topic=None):
         # at 70% comes out at 613, and there are no problems below 800. int()
         # because round(x, -2) on a float returns a float. The baseline never
         # serves somebody unrated, who has no rating to put into the curve.
-        "centre": (max(800, int(round(model.rating_for_probability(shown, target), -2)))
+        "centre": (max(800, int(round(model.rating_for_probability(shown, target, baseline), -2)))
                    if shown is not None else None),
         "event": baseline["event"],
         # The plan itself (ADR 0026): when it began, and how far along it is.
@@ -1969,6 +2007,8 @@ def recommendation_view(conn, user, topic=None):
                 # The chance as computed, for the record of what was shown
                 # (ADR 0024) -- the page prints only the whole percent.
                 "probability": row["probability"],
+                # Its second factor alone, for the same record (ADR 0034).
+                "if_sent": row["if_sent"],
                 # The rank its rating falls in, which names the colour of the
                 # square beside it, and its contest, which says how far back
                 # it stands in the field under the five (static/strip.js).
@@ -2032,7 +2072,8 @@ def choose_plan(conn, user, topic, rating, target, unrated):
             return chosen, "topic"
         if unrated:
             return None, None
-        return model.recommend(rows, user["cf_rating"], target, count=count), "rating"
+        return model.recommend(rows, user["cf_rating"], target, count=count,
+                               baseline=model.site_curve()), "rating"
 
     picks, source = choose_from(pool, RECOMMENDED)
     if picks is None:

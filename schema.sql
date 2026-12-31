@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS users (
     -- by an adaptive staircase (ADR 0027).
     --
     -- The DEFAULT is still the 0.70 this column was created with, and it is
-    -- not the product default -- that is model.DEFAULT_TARGET, 0.50 (ADR
+    -- not the product default -- that is model.DEFAULT_TARGET, 0.40 (ADR
     -- 0012). Changing a column default on an existing table means rebuilding
     -- it, and submissions and dismissals refer to this one. The column below
     -- is what makes the stale default harmless: until somebody presses a
@@ -431,6 +431,12 @@ CREATE TABLE IF NOT EXISTS recommendations (
     -- different questions and are judged apart.
     topic        TEXT,
 
+    -- The second factor of `probability` alone: the chance the first
+    -- submission is accepted GIVEN that there is one (ADR 0034). What a first
+    -- submission is checked against. NULL when the chance had one factor:
+    -- the rating-only baseline, and every row from before 2026-12-31.
+    if_sent      REAL,
+
     PRIMARY KEY (handle, problem_id)
 ) STRICT;
 
@@ -491,6 +497,8 @@ CREATE TABLE IF NOT EXISTS plan_problems (
     -- the problem without a vote on the target (ADR 0028).
     outcome       TEXT    CHECK (outcome IN ('too_hard', 'too_easy', 'skip')),
     settled_at    TEXT,
+    -- As recommendations.if_sent (ADR 0034).
+    if_sent       REAL,
     PRIMARY KEY (plan_id, problem_id)
 ) STRICT;
 

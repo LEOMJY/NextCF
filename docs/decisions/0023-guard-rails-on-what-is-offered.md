@@ -1,7 +1,9 @@
 # 0023 — Guard rails on what is offered: support, and the easier version first
 
 **Date:** 2026-09-26
-**Status:** accepted
+**Status:** accepted. ADR 0034 (2026-12-31) found the cause in who entered the
+rounds, which submissions alone cannot show, and corrected the number; both
+rules below stay
 
 ## Context
 
