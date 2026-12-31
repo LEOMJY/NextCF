@@ -7926,3 +7926,69 @@ behind them:
 
 Not acted on yet. The candidate is a second factor: the chance of getting as
 far as submitting, fitted on rounds, times the chance the model gives now.
+
+## 2026-12-31 — A second factor: the chance of getting as far as submitting
+
+A trial, on the author's machine only. Nothing on the site has changed.
+
+    chance = P(submits at all) x P(first try accepted, given a submission)
+
+The second factor is the model as it is. The first is the same kind of model
+(gap, level, experience, position, topic, problem, person) fitted on one row
+per person who entered a round and problem in it: 752,889 rows, 191 rounds
+since January 2025, label "sent something during the round".
+
+Scored on one question: of everybody who entered, whose first submission was
+accepted? The model tested is the one committed on 2026-09-18, fitted on
+nothing after 09-15. Log loss, lower is better:
+
+| | New rounds, 09-16 to 12-06 | People the first factor never saw, July to 09-15 |
+|---|---|---|
+| Rating only, fitted on this question | 0.3576 | 0.3394 |
+| Today's chance | 0.5495 | 0.5059 |
+| Two factors | **0.3561** | **0.3229** |
+| One model fitted on this question directly | 0.3569 | 0.3220 |
+
+By how much harder the problem is than the person, new rounds:
+
+| | Today says | Two factors say | Happened |
+|---|---|---|---|
+| -200 | 62% | 57% | 56% |
+| 0 | 55% | 42% | 39% |
+| +200 | 48% | 24% | 19% |
+| +400 | 41% | 9% | 6% |
+
+- **What the site calls 50% happened 22% of the time** among those entrants,
+  32% in the second test. What two factors call 50% happened 48% and 56%.
+- **On new problems it only just beats rating alone** (95% interval for the gap
+  0.0001 to 0.0027). On problems with a record it is clearly better (0.013 to
+  0.020), and the site offers mostly those.
+- **A problem's own term made new rounds worse** (0.2451 to 0.2491 on July to
+  September, submitting alone). A curve fitted alongside it is steeper than the
+  truth for a problem whose term is unknown. The new-round column was therefore
+  scored without it, the other with it.
+- **One direct model does as well.** The two factors are kept because the
+  second still learns from practice, which is most of the data.
+
+2277D1 for the author goes from 55% to 9%, 1156E from 52% to 1%, and the two
+800s stay at 58% and 51%. (Refitted today, so not the exact figures the page
+showed.) The fives for 60 people drawn from the dataset:
+
+| | Median, against their rating | 500 or more above | Median spread of the five |
+|---|---|---|---|
+| Today, target 50% | +48 | 16% | 1000 |
+| Two factors, target 50% | -168 | 0% | 500 |
+| Two factors, target 40% | -35 | 0% | 500 |
+
+ADR 0023's last fifth, picks far above the person, is gone without a rule
+about rating.
+
+**What it cannot say.** A round has a clock and practice has none, so for
+practice the first factor is too low by an unknown amount. Some of the test
+rounds were also in the summary table of 12-30 that suggested this. The July
+to September half of the second test was in the older model's own data, for
+both sides alike. What visitors do with the problems they are given is the
+only full test.
+
+Open: whether to build it, and the target. 50% would now mean easier problems
+than before.

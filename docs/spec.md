@@ -1112,7 +1112,8 @@ Written down because they are guesses, not facts, and should be revisited.
    everybody who entered the round it is 22%, because half never sent
    anything. At 400 above it is 37% against 8%. Who entered a round is in
    `rating_changes`, so this part of the selection can be seen, and perhaps
-   fitted (devlog, 2026-12-30). Not acted on yet.
+   fitted (devlog, 2026-12-30). A trial with a second factor for it does fit
+   (devlog, 2026-12-31); not on the site yet.
 
 ## 9. How we will know it worked
 
