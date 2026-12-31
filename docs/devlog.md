@@ -7883,3 +7883,46 @@ the back button. Solving takes an hour and the list is what a person comes back
 to, so every link to a problem, on both pages, opens a new tab and says so to a
 screen reader. Links inside the site still open in place. None of the 111 test
 runs could have shown this: they looked at pictures.
+
+**"48%" on a problem the author could not have solved.** 2277D1, rated 1700,
+for a computed 1383. The author read a solution and could not fully follow it.
+The model was not wrong about the people it learned from. It learned from the
+wrong people. Those who entered that round with a shown rating of 1183 to 1583:
+
+| | People |
+|---|---|
+| Entered the round | 208 |
+| Submitted D1 at all | 53 (25%) |
+| Solved it | 20% |
+| First try accepted, of those who submitted | 60% |
+| First try accepted, of those who entered | **15%** |
+
+Somebody who has no idea does not submit, and somebody who does not submit is
+in no row the model reads. It is not one problem. Every 2026 round in the
+dataset, 86 of them, people rated 1000 to 1999 with more than six rounds
+behind them:
+
+| Problem minus person | Submitted | First try, of submitters | First try, of entrants | Solved, of entrants |
+|---|---|---|---|---|
+| -400 | 97% | 72% | 70% | 95% |
+| -200 | 93% | 64% | 59% | 87% |
+| 0 | 77% | 53% | 41% | 66% |
+| +200 | 49% | 45% | 22% | 35% |
+| +400 | 22% | 37% | 8% | 13% |
+| +600 | 8% | 29% | 2% | 3% |
+
+- **Easy problems are nearly right, hard ones are far too hopeful**, and the
+  gap grows with every hundred points. A target of 50% on the first column of
+  chances picks problems about 100 points above a person. On the honest column
+  it would pick problems about 100 below.
+- **ADR 0023 said data made of choices cannot show this. That was too strong.**
+  Practice cannot. A round can: `rating_changes` lists everybody who entered,
+  including those who sent nothing for a problem.
+- **The entrants' column is a low estimate.** A round ends after two or three
+  hours, and some never reached the problem. Practice has no clock. The truth
+  is between the two columns.
+- "The % is your chance of solving it on the first try", put on the page this
+  week, promises more than the number means.
+
+Not acted on yet. The candidate is a second factor: the chance of getting as
+far as submitting, fitted on rounds, times the chance the model gives now.

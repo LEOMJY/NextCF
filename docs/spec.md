@@ -1105,6 +1105,14 @@ Written down because they are guesses, not facts, and should be revisited.
    solved the easy one. The model is calibrated on attempts people chose, and
    the site chooses for them. What to do about it is open (devlog,
    2026-09-26).
+   *Measured in the rounds themselves, 2026-12-30: somebody who cannot solve
+   a problem usually never submits, so they are missing from the data.* The
+   chance shown is "accepted first time, among people who submitted". Over 86
+   rounds of 2026, for problems 200 points above the person, that is 45%; of
+   everybody who entered the round it is 22%, because half never sent
+   anything. At 400 above it is 37% against 8%. Who entered a round is in
+   `rating_changes`, so this part of the selection can be seen, and perhaps
+   fitted (devlog, 2026-12-30). Not acted on yet.
 
 ## 9. How we will know it worked
 
