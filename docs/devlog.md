@@ -8076,3 +8076,43 @@ one on 12-30 and one today, neither finished. The result stays at 43 people
 and every question failed. The printout was longer than the terminal keeps:
 the first runs, before 03:10 UTC on 12-30, were cut off, so a full copy still
 has to be saved before the table is dropped.
+
+## 2027-01-01, later — The 44 came from a link this site made itself
+
+Cookies per handle, on the server: **`__Handle__`, 44 cookies, 44 pages**, from
+12-31 20:20 to 01-01 17:41 UTC. Nobody else has more than four. One cookie per
+page is a program that keeps none.
+
+It was given the address here. The landing page's "Continue as" link is hidden
+until a script fills in the handle this browser remembers, and until then it
+pointed at `/results/__HANDLE__`. A crawler reads the page without running the
+script and follows hidden links like any other. `__Handle__` happens to be a
+real Codeforces account, registered in 2019, so the site fetched its history,
+made it a page, and the crawler went on through that page's topic links.
+robots.txt asks it not to.
+
+This is the second time that link has done harm. In September it was shown to
+every first visit (the `hidden` attribute lost to a CSS rule). That fix hid the
+placeholder and left it in the page. **A made-up value inside a real address is
+still a real address**; the link now has none until there is a handle to put in
+it, and a check reads the landing page for any results address at all.
+
+What the count says without those 44:
+
+| | 12-30 evening | 01-01 |
+|---|---|---|
+| looked a handle up, by cookie | 35 | **35** |
+| handles looked up | 34 | **34** |
+| came back on another day | 0 | **3** |
+
+- **Nobody new has looked a handle up since 12-30.** The post has run out of
+  readers; the numbers will not grow by waiting.
+- **The three returns are real**: 24 hours and 49 minutes, 25 hours and 19
+  minutes, and a little over two days between first and last visit, so none is
+  a visit across midnight. One of them has opened 22 pages.
+- Most of the topic lists on record were shown to the crawler. They were never
+  tried, so the calibration figures above do not change, but the rows should go.
+
+Still to do on the server, after the corrected page is live: delete the rows
+for `__Handle__`, then look again in a few days. The crawler already knows the
+addresses, so it may come back to them.

@@ -82,8 +82,12 @@
            (spec section 5, reconsidered 2026-09-27: remembering a visitor
            needs no account). Hidden until the script below finds a handle, so
            a first visit, or a browser without script, sees the page as it
-           always was. The address is built from url_for with a placeholder,
-           so the route is never spelled out twice. #}
+           always was. The link has no address until the script gives it one:
+           a crawler follows hidden links too, and the placeholder that stood
+           here, __HANDLE__, turned out to be somebody's real handle (found
+           2027-01-01). data-results is url_for's address with its one
+           stand-in letter cut off, so the route is never spelled out
+           twice. #}
         {# The handle form below stays empty while this is shown: this is the
            way back for the handle this browser knows, and the form is for any
            other. Both filled in with the same name was two buttons doing one
@@ -92,7 +96,7 @@
            face has no arrow of its own, and one borrowed from whatever font
            the system falls back to is a different arrow on every machine. #}
         <p class="continue" id="continue" hidden>
-          <a id="continue-link" href="{{ url_for('results', handle='__HANDLE__') }}"><span>Continue as <strong id="continue-handle"></strong></span><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4"/></svg></a>
+          <a id="continue-link" data-results="{{ url_for('results', handle='x')[:-1] }}"><span>Continue as <strong id="continue-handle"></strong></span><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4"/></svg></a>
           <button type="button" id="continue-forget">Use another handle</button>
         </p>
         <script>
@@ -109,7 +113,7 @@
               return;
             }
             if (!saved) return;
-            link.href = link.getAttribute("href").replace("__HANDLE__", encodeURIComponent(saved));
+            link.href = link.getAttribute("data-results") + encodeURIComponent(saved);
             name.textContent = saved;
             box.hidden = false;
 

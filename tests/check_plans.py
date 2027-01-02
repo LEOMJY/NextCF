@@ -1207,13 +1207,26 @@ def a_plan_keeps_the_rating_it_was_made_at():
 
 
 # ------------------------------------------------------ the landing page
+def the_landing_page_links_to_nobodys_results():
+    """Found 2027-01-01 in the live visits: the hidden "Continue as" link
+    pointed at /results/__HANDLE__ until the script filled it in. A crawler
+    does not run the script, and __Handle__ is a real Codeforces account, so
+    one followed the link and then that page's topic links: 44 pages, each
+    counted as a new person. Before the script runs there is no handle, so
+    there must be no address of a results page either."""
+    import re
+    html = client.get("/").get_data(as_text=True)
+    found = re.findall(r"/results/[^\"'<>\s]+", html)
+    assert not found, f"the landing page names a results page before anybody has typed a handle: {found}"
+
+
 def the_landing_page_can_offer_to_continue():
     """The box is hidden, and filled only by the script from this browser's
-    own memory; the address is url_for's, with a placeholder the script
-    swaps. The browser check is where it is seen working."""
+    own memory; the address is url_for's, up to where the handle goes, and the
+    script adds the handle. The browser check is where it is seen working."""
     html = client.get("/").get_data(as_text=True)
     assert 'id="continue" hidden' in html, "the continue box is not hidden by default"
-    assert 'href="/results/__HANDLE__"' in html, "the continue address is not built from the route"
+    assert 'data-results="/results/"' in html, "the continue address is not built from the route"
     # Its own way out, and the form left empty while it is offered: both
     # filled with one name was two bright buttons doing one thing. The
     # lines themselves, not a mention of an id -- the page names the box in
@@ -1311,6 +1324,7 @@ print("\nwhat the page says, kept")
 check("a plan keeps the rating it was made at", a_plan_keeps_the_rating_it_was_made_at)
 
 print("\nthe landing page")
+check("the landing page links to nobody's results", the_landing_page_links_to_nobodys_results)
 check("the landing page can offer to continue", the_landing_page_can_offer_to_continue)
 
 
