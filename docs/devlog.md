@@ -8034,3 +8034,45 @@ one pick of 300 at 500 or more above (it was 16% of them), median spread 500
 An 800 can still be offered at 42%: nearly everybody gets as far as submitting,
 and the first submission is then wrong more often than not. That is what the
 second factor is for, and a five may still look uneven because of it.
+
+## 2027-01-01 — 79 people with 35 handles: the count is wrong somewhere
+
+`python db.py` on the server, the author excluded, against the evening of
+12-30:
+
+| | 12-30 evening | 01-01 |
+|---|---|---|
+| people, by cookie | 65 | 123 |
+| of them, looked a handle up | 35 | 79 |
+| handles looked up | 34 | 35 |
+| came back on another day, by cookie | 0 | 3 |
+| handles opened on another day | | 4 |
+| recommended problems tried | 9 | 17 |
+
+**The 79 is not 79 people.** 44 more "people" looked a handle up and only one
+more handle appeared. 47 of the 79 came with no tag on their link. The likely
+cause, not yet proven, is a program following the topic links on somebody's
+results page: it keeps no cookie, so each page it opens gets a new id and
+counts as a new person. The problems shown in topic lists point the same way:
+five lists on 12-30, 168 problems by now, which is about 34 lists. None of
+them was tried. The comment above `ROBOTS` in `web.py` describes exactly this;
+robots.txt is a request, and a program may ignore it.
+
+Until that is settled, **35, the number of handles, is the figure to use**
+against section 9's 50. The topic half of the calibration table may hold
+showings nobody saw. The query that decides it: cookies per handle, with the
+first and last time.
+
+**Three people came back**, all from the test's link, the first ever. A return
+is another UTC day, so a visit on both sides of midnight would count too;
+their times have to be read before this is called a return.
+
+**17 problems tried, 8 accepted on the first submission.** Where the site said
+48%, 3 of 9; 52%, 4 of 7; 87%, 1 of 1. Too few to judge anything. None of it is
+filed near 40%, so it says nothing yet about the chance shown since 12-31.
+
+**The five-second test has stopped by itself.** Two runs since the last count,
+one on 12-30 and one today, neither finished. The result stays at 43 people
+and every question failed. The printout was longer than the terminal keeps:
+the first runs, before 03:10 UTC on 12-30, were cut off, so a full copy still
+has to be saved before the table is dropped.

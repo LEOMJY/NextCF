@@ -1266,6 +1266,8 @@ v1.0 is done when all three hold:
    *2026-12-30, the first count with strangers in it:* 19 have looked a
    handle up, 0 have returned; nearly all had arrived within the day.
    *The same evening:* 35, and still 0, nearly all of them on one UTC day.
+   *2027-01-01:* 35 handles, and 3 people back on another UTC day, times not yet
+   checked. The count by cookie says 79, which is not believed: see the devlog.
 3. It is live at a URL and stays up.
 
 ### Stretch goals
